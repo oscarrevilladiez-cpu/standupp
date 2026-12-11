@@ -133,7 +133,7 @@ input:focus,textarea:focus{border-color:var(--pink)}
 .ftile.new svg{color:var(--mute)}
 /* revisiones */
 .rvbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--chrome);position:sticky;top:0;z-index:6}
-.rvbar .btn{flex:1 1 auto;min-width:0}
+.rvbar .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}.rvbar [data-op=deshacer]{flex:0 0 42px}
 #rvWrap{position:relative;max-width:780px;margin:0 auto}
 #rvDoc{padding:16px 18px 140px;font-size:17px;line-height:1.65;color:var(--text);word-wrap:break-word}
 #rvDoc .rv-o{opacity:.7}
@@ -387,7 +387,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       <div id="tagMgr"></div>
     </div>
     </div>
-    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.3</div>
+    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.4</div>
   </section>
 
   <!-- EDITOR -->
@@ -1680,7 +1680,7 @@ function renderRev(){const r=S.revs[RV.id];if(!r)return go('vMesa');const ed_=rv
    ${ed_?'<button class="btn sm" id="rvDev">Devolver</button>':''}`;
   $('#rvBack').onclick=()=>{ponerCur(null);go('vMesa')};if($('#rvDev'))$('#rvDev').onclick=devolverRev;
   const leg=`<div class="rvleg"><span class="rv-o">Original</span> · <del>tachado</del> · <ins>sugerencia</ins> · <span class="rv-nota">nota</span></div>`;
-  if(ed_){$('#rvBar').innerHTML=`<button class="btn ghost sm" data-op="tachar">Tachar</button><button class="btn ghost sm" data-op="cambiar">Cambiar por…</button><button class="btn ghost sm" data-op="anadir">Añadir</button><button class="btn ghost sm" data-op="nota" style="color:#3D85FF">Nota</button><button class="btn ghost sm" data-op="deshacer" ${RV.hist.length?'':'disabled style="opacity:.4"'}>↶</button>`;
+  if(ed_){$('#rvBar').innerHTML=`<button class="btn ghost sm" data-op="tachar">Tachar</button><button class="btn ghost sm" data-op="cambiar">Cambiar</button><button class="btn ghost sm" data-op="anadir">Añadir</button><button class="btn ghost sm" data-op="nota" style="color:#3D85FF">Nota</button><button class="btn ghost sm" data-op="deshacer" ${RV.hist.length?'':'disabled style="opacity:.4"'}>↶</button>`;
     $('#rvInfo').innerHTML=leg+`<div class="s" style="line-height:1.5;margin-top:4px">Mantén pulsado para <b>seleccionar</b> una palabra o frase, o <b>toca</b> donde quieras añadir algo. Toca una marca para cambiarla o quitarla. Se guarda solo.</div>`;
     $$('#rvBar [data-op]').forEach(b=>b.onclick=()=>opRev(b.dataset.op))}
   else{const txt=!!S.textos[r.origen];
