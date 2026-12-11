@@ -126,6 +126,23 @@ input:focus,textarea:focus{border-color:var(--pink)}
 .ftile svg{flex:none;color:var(--pink)}
 .ftile.new{border-style:dashed;color:var(--mute)}
 .ftile.new svg{color:var(--mute)}
+/* revisiones */
+.rvbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--chrome);position:sticky;top:0;z-index:6}
+.rvbar .btn{flex:1 1 auto;min-width:0}
+#rvWrap{position:relative;max-width:780px;margin:0 auto}
+#rvDoc{padding:16px 18px 140px;font-size:17px;line-height:1.65;color:var(--text);word-wrap:break-word}
+#rvDoc .rv-o{opacity:.7}
+#rvDoc del,.rvleg del{text-decoration:line-through;text-decoration-color:#E5383B;text-decoration-thickness:2px}
+#rvDoc ins,.rvleg ins{text-decoration:none;color:#E5383B;font-weight:800;margin:0 .15em}
+#rvDoc .rv-nota,.rvleg .rv-nota{color:#3D85FF;font-weight:800;margin:0 .15em}
+#rvDoc .rv-nota::before,.rvleg .rv-nota::before{content:"[✎ "}
+#rvDoc .rv-nota::after,.rvleg .rv-nota::after{content:"]"}
+#rvDoc.edita del,#rvDoc.edita ins,#rvDoc.edita .rv-nota{cursor:pointer}
+#rvDoc.prot{-webkit-touch-callout:none}
+#rvCur{position:absolute;width:2px;background:var(--pink);pointer-events:none;animation:rvb 1s steps(1) infinite}
+@keyframes rvb{50%{opacity:0}}
+.rvleg{font-size:13px;color:var(--mute);line-height:1.6}
+.rvleg .rv-o{opacity:.7;color:var(--text)}
 #ajTabs{margin-bottom:14px}
 .pvdoc p,.pvdoc li{margin:0 0 .35em}.pvdoc img{max-width:100%}
 #pgBox{position:relative}
@@ -266,6 +283,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
     <div id="setList"></div>
   </section>
   <section class="view" id="vSetD"><div id="setD"></div></section>
+  <section class="view" id="vRev" style="padding:0"><div class="edtop" id="rvTop"></div><div class="rvbar" id="rvBar"></div><div id="rvInfo" style="max-width:780px;margin:0 auto;padding:10px 18px 0"></div><div id="rvWrap"><div id="rvDoc" class="pv"></div></div></section>
 
   <!-- ESCENARIO -->
   <section class="view" id="vSes">
@@ -364,7 +382,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       <div id="tagMgr"></div>
     </div>
     </div>
-    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.0</div>
+    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.1</div>
   </section>
 
   <!-- EDITOR -->
@@ -451,7 +469,7 @@ const DEF_STYLES=[
 ];
 
 /* ============ estado ============ */
-const S={act:{},textos:{},ideas:{},setlists:{},pases:{},fotos:{},cfg:{tema:'dark',estilos:DEF_STYLES.map(s=>({...s}))},
+const S={act:{},revs:{},textos:{},ideas:{},setlists:{},pases:{},fotos:{},cfg:{tema:'dark',estilos:DEF_STYLES.map(s=>({...s}))},
  view:'vIni',editing:null,mFilter:'todos',libTag:'',synced:false};
 
 /* ============ almacenamiento: en el aparato (IndexedDB) + Google Drive ============ */
@@ -466,7 +484,7 @@ const IDB={db:null,
 const Store={mode:'local',meta:{},tomb:{},token:null,tokenExp:0,tc:null,syncing:false,dirty:false,
  async init(){
    const ok=await IDB.open();
-   if(ok){S.textos=await IDB.get('textos')||{};S.ideas=await IDB.get('ideas')||{};S.setlists=await IDB.get('setlists')||{};S.pases=await IDB.get('pases')||{};const c=await IDB.get('cfg');if(c)S.cfg={...S.cfg,...c};
+   if(ok){S.textos=await IDB.get('textos')||{};S.ideas=await IDB.get('ideas')||{};S.setlists=await IDB.get('setlists')||{};S.pases=await IDB.get('pases')||{};S.revs=await IDB.get('revs')||{};const c=await IDB.get('cfg');if(c)S.cfg={...S.cfg,...c};
      this.tomb=await IDB.get('tomb')||{};S.fotoInicio=await IDB.get('fotoInicio')||null;S.inicio=await IDB.get('inicio')||null;S.act=await IDB.get('act')||{};await IA.cargar();this.meta=await IDB.get('meta')||{};}
    Object.values(S.pases).forEach(p=>{if(!p.tipo){p.tipo='actuacion';const st=S.setlists[p.setlistId];if(st){p.items=p.items||[...(st.items||[])];p.setNombre=p.setNombre||st.nombre;p.maxMin=p.maxMin||st.maxMin}}});
    ensureFixed();applyTheme();buildStyleCSS();renderAll();setSync();
@@ -475,7 +493,7 @@ const Store={mode:'local',meta:{},tomb:{},token:null,tokenExp:0,tc:null,syncing:
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.syncSoon(800)});
    setInterval(()=>{if(!document.hidden)this.syncSoon(0)},120000);
  },
- persist(){clearTimeout(this.pt);this.pt=setTimeout(()=>{IDB.set('textos',S.textos);IDB.set('ideas',S.ideas);IDB.set('setlists',S.setlists);IDB.set('pases',S.pases);IDB.set('cfg',S.cfg);IDB.set('tomb',this.tomb);IDB.set('meta',this.meta)},250);this.dirty=true;this.syncSoon()},
+ persist(){clearTimeout(this.pt);this.pt=setTimeout(()=>{IDB.set('textos',S.textos);IDB.set('ideas',S.ideas);IDB.set('setlists',S.setlists);IDB.set('pases',S.pases);IDB.set('revs',S.revs);IDB.set('cfg',S.cfg);IDB.set('tomb',this.tomb);IDB.set('meta',this.meta)},250);this.dirty=true;this.syncSoon()},
  put(col,obj){obj.editado=obj.editado||now();if(col==='ideas')obj.editado=now();this.persist()},
  del(col,id){this.tomb[id]=now();this.persist()},
  cfg(){S.cfg.editado=now();this.persist()},
@@ -531,16 +549,16 @@ const Store={mode:'local',meta:{},tomb:{},token:null,tokenExp:0,tc:null,syncing:
          if(!m.grab)m.grab=await this.folder('Grabaciones',m.carpeta);
          const ext=(b.type.includes('mp4')?'.mp4':'.webm');const nombre=((S.setlists[p.setlistId]||{}).nombre||'pase')+' '+(p.fecha||'')+(p.grab.tipo==='video'?' (vídeo)':' (audio)')+ext;
          p.grab.driveId=await this.resumable({name:nombre,parents:[m.grab],mimeType:b.type},b);p.editado=now()}}
-     const out={app:'standupp',v:2,inicio:S.inicio,act:S.act,textos:S.textos,ideas:S.ideas,setlists:S.setlists,pases:S.pases,cfg:S.cfg,tomb:this.tomb,fotoMap:m.fotoMap,guardado:new Date().toISOString()};
+     const out={app:'standupp',v:2,inicio:S.inicio,act:S.act,textos:S.textos,ideas:S.ideas,setlists:S.setlists,pases:S.pases,revs:S.revs,cfg:S.cfg,tomb:this.tomb,fotoMap:m.fotoMap,guardado:new Date().toISOString()};
      const r=await this.multipart(m.material?{}:{name:'material.json',parents:[m.carpeta],mimeType:'application/json'},new Blob([JSON.stringify(out)],{type:'application/json'}),m.material);
      m.material=r.id;m.ultima=Date.now();this.dirty=false;
-     IDB.set('meta',m);IDB.set('textos',S.textos);IDB.set('ideas',S.ideas);IDB.set('setlists',S.setlists);IDB.set('pases',S.pases);IDB.set('cfg',S.cfg);IDB.set('tomb',this.tomb);
+     IDB.set('meta',m);IDB.set('textos',S.textos);IDB.set('ideas',S.ideas);IDB.set('setlists',S.setlists);IDB.set('pases',S.pases);IDB.set('revs',S.revs);IDB.set('cfg',S.cfg);IDB.set('tomb',this.tomb);
    }catch(e){if(String(e).includes('token'))setSync('Pulsa para reconectar con Google');else setSync('Error al sincronizar, se reintentará');this.syncing=false;return}
    this.syncing=false;setSync();
  },
  merge(R){
    let changed=false;const tomb={...this.tomb};Object.entries(R.tomb||{}).forEach(([k,v])=>{if(!tomb[k]||tomb[k]<v)tomb[k]=v});this.tomb=tomb;
-   for(const col of ['textos','ideas','setlists','pases']){const L=S[col],RR=R[col]||{};
+   for(const col of ['textos','ideas','setlists','pases','revs']){const L=S[col],RR=R[col]||{};
      for(const id of new Set([...Object.keys(L),...Object.keys(RR)])){
        if(S.editing===id&&col==='textos'&&L[id]){if(Date.now()-ultTecla<5000)continue;flushSave()}
        const a=L[id],b=RR[id];let w=!a?b:!b?a:((b.editado||0)>(a.editado||0)?b:a);
@@ -551,7 +569,7 @@ const Store={mode:'local',meta:{},tomb:{},token:null,tokenExp:0,tc:null,syncing:
    if(R.cfg&&(R.cfg.editado||0)>(S.cfg.editado||0)){S.cfg={...S.cfg,...R.cfg};ensureFixed();applyTheme();buildStyleCSS();changed=true}
    if(R.inicio&&(R.inicio.editado||0)>((S.inicio&&S.inicio.editado)||0)){S.inicio=R.inicio;IDB.set('inicio',S.inicio);changed=true}
    if(R.fotoMap)this.meta.fotoMap={...(R.fotoMap||{}),...(this.meta.fotoMap||{})};
-   if(changed&&S.view!=='vEd')renderAll();
+   if(changed&&S.view!=='vEd'&&S.view!=='vRev')renderAll();
    if(changed)vivoTrasSync();
    if(S.editing&&!S.textos[S.editing]){closeEditor();toast('Este texto se ha borrado en otro aparato')}
  },
@@ -625,7 +643,7 @@ const styleById=id=>S.cfg.estilos.find(s=>s.id===id);
 /* ============ navegación ============ */
 function go(v){
   S.view=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));
-  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===({vSetD:'vSet',vTab:'vMesa'}[v]||v)));
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===({vSetD:'vSet',vTab:'vMesa',vRev:'vMesa'}[v]||v)));
   const ed=v==='vEd',esc_=v==='vEsc';$('#nav').style.display=ed||esc_?'none':'flex';$('#bars').style.display=ed?'':'none';
   $('#fab').style.display=v==='vLib'?'block':'none';if(v!=='vAj')S.ajDesde=v;if(v==='vSetD')renderSetD();
   if(!ed)renderAll();else colocarBarras();
@@ -768,17 +786,20 @@ function renderMesa(){
      <button class="ftile new" id="mNewC">${ICO_CARP}<span style="font-size:13.5px">Nueva carpeta</span></button></div>${cs.length?`<div class="lbl" style="margin:4px 0 8px">Sueltos en la Mesa</div>`:''}`
    :(buscando&&(!dentro||scope==='todo')?`<div class="s" style="margin-bottom:8px">${list.length} resultado${list.length===1?'':'s'} en toda la Mesa (todas las carpetas)</div>`:'');
   $$('#mFolders [data-c]').forEach(b=>b.onclick=()=>{S.mCarpeta=b.dataset.c;S.mScope='aqui';$('#mSearch').value='';renderMesa();window.scrollTo(0,0)});
+  if(!dentro&&!buscando){const L=revsLista(),av=L.filter(r=>(r.mia&&r.estado==='devuelta'&&!r.visto)||(!r.mia&&r.estado!=='devuelta')).length;
+    $('#mFolders').insertAdjacentHTML('afterbegin',`<button class="ftile" id="mRev" style="width:100%;margin-bottom:10px">${ICO_REV}<span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:14px">Revisiones</span><span class="s">${L.length?L.length+' revisi'+(L.length===1?'ón':'ones'):'Pide a otro cómico que revise un texto tuyo'}</span></span>${av?`<span class="chip on" style="margin:0">${av} nueva${av>1?'s':''}</span>`:''}</button>`);
+    $('#mRev').onclick=hojaRevisiones}
   if($('#mNewC'))$('#mNewC').onclick=()=>nuevaCarpeta();
   const verChipCarp=!(dentro&&scope==='aqui');
   $('#mList').innerHTML=list.length?list.map(t=>`
     <div class="card" data-id="${t.id}" style="cursor:pointer">
-      <div class="row"><div class="t">${esc(t.titulo||'Sin título')}</div><span style="display:flex;gap:6px;align-items:center">${estChip(t.estado)}<span class="mact"><button data-ma="open" data-id="${t.id}">Abrir</button><button data-ma="ver" data-id="${t.id}">Nueva versión</button><button data-ma="mov" data-id="${t.id}">Mover a…</button><button data-ma="del" data-id="${t.id}" class="del">Borrar</button></span><button class="ib mdots" data-mm="${t.id}" aria-label="Opciones del texto" style="width:32px;height:32px;color:var(--mute)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></span></div>
+      <div class="row"><div class="t">${esc(t.titulo||'Sin título')}</div><span style="display:flex;gap:6px;align-items:center">${estChip(t.estado)}<span class="mact"><button data-ma="open" data-id="${t.id}">Abrir</button><button data-ma="ver" data-id="${t.id}">Nueva versión</button><button data-ma="mov" data-id="${t.id}">Mover a…</button><button data-ma="rev" data-id="${t.id}">Revisión</button><button data-ma="del" data-id="${t.id}" class="del">Borrar</button></span><button class="ib mdots" data-mm="${t.id}" aria-label="Opciones del texto" style="width:32px;height:32px;color:var(--mute)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></span></div>
       <div class="s" style="margin:6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(strip(t.html).slice(0,160))||'Vacío'}</div>
       <div class="row"><div>${verChipCarp&&carpeta(t.carpeta)?`<span class="chip" style="border-color:var(--pink);color:var(--pink)">📁 ${esc(carpeta(t.carpeta).nombre)}</span>`:''}${(t.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><div class="s" style="white-space:nowrap">${t.stats?`${t.stats.remates} rem · ${durTxt(minOf(t.stats))} · `:''}${fecha(t.editado)}</div></div>
       <div class="row" style="margin-top:4px"><span class="s" style="color:var(--amber)">${t.stats&&t.stats.pend?`${t.stats.pend} pendiente${t.stats.pend>1?'s':''}`:''}</span>${notaChip(t.id)}</div>
     </div>`).join(''):`<div class="empty">${buscando?'Nada coincide con la búsqueda.'+(dentro&&scope==='aqui'?'<br>Prueba «En toda la Mesa».':''):dentro?'Esta carpeta está vacía.<br>Crea un texto con «+ Nuevo» o mueve uno aquí con el icono de carpeta.':cs.length?'No hay textos sueltos: todos están en carpetas.':'Aún no hay textos.<br>Crea uno nuevo o pasa una idea desde la Libreta.'}</div>`;
   $$('#mList .card').forEach(c=>c.onclick=e=>{const mm=e.target.closest('[data-mm]');if(mm){e.stopPropagation();return menuTexto(S.textos[mm.dataset.mm])}
-    const ma=e.target.closest('[data-ma]');if(ma){e.stopPropagation();const t=S.textos[ma.dataset.id],a=ma.dataset.ma;if(a==='open')return openEditor(t.id);if(a==='ver')return nuevaVersion(t,false);if(a==='mov')return moverTexto(t);if(a==='del')return borrarTexto(t)}openEditor(c.dataset.id)});
+    const ma=e.target.closest('[data-ma]');if(ma){e.stopPropagation();const t=S.textos[ma.dataset.id],a=ma.dataset.ma;if(a==='open')return openEditor(t.id);if(a==='ver')return nuevaVersion(t,false);if(a==='mov')return moverTexto(t);if(a==='rev')return enviarRevision(t);if(a==='del')return borrarTexto(t)}openEditor(c.dataset.id)});
 }
 const strip=h=>{const d=document.createElement('div');d.innerHTML=(h||'').replace(/<\/(p|li|div)>/g,' </$1>');return d.textContent.replace(/\s+/g,' ').trim()};
 const durTxt=m=>{const s=Math.round((m||0)*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1558,9 +1579,10 @@ function menuTexto(t){const vs=Object.values(S.textos).filter(x=>(t.versionDe||t
    <button class="ftile" id="mmO" style="width:100%;margin-bottom:8px">✎<span>Abrir</span></button>
    <button class="ftile" id="mmV" style="width:100%;margin-bottom:8px">⧉<span>Nueva versión <span class="s">(copia para trabajar sobre ella; el original no se toca)</span></span></button>
    <button class="ftile" id="mmC" style="width:100%;margin-bottom:8px">${ICO_CARP}<span>Mover a carpeta</span></button>
+   <button class="ftile" id="mmR" style="width:100%;margin-bottom:8px">${ICO_REV}<span>Enviar para revisión <span class="s">(otro cómico con stand UPP tacha, sugiere y anota)</span></span></button>${(n=>n?`<button class="ftile" id="mmRV" style="width:100%;margin-bottom:8px">${ICO_REV}<span>Ver revisiones recibidas <span class="s">(${n})</span></span></button>`:'')(revsLista().filter(r=>r.mia&&r.origen===t.id&&r.estado==='devuelta').length)}
    <button class="ftile" id="mmB" style="width:100%;color:#FF6B6B">🗑<span>Borrar</span></button>`);
   $('#mmO').onclick=()=>{closeSheet();openEditor(t.id)};$('#mmV').onclick=()=>{closeSheet();nuevaVersion(t,false)};
-  $('#mmC').onclick=()=>moverTexto(t);$('#mmB').onclick=()=>{closeSheet();borrarTexto(t)}}
+  $('#mmC').onclick=()=>moverTexto(t);$('#mmR').onclick=()=>{closeSheet();enviarRevision(t)};if($('#mmRV'))$('#mmRV').onclick=()=>{closeSheet();const rs=revsLista().filter(r=>r.mia&&r.origen===t.id&&r.estado==='devuelta');rs.length===1?abrirRev(rs[0].id):hojaRevisiones()};$('#mmB').onclick=()=>{closeSheet();borrarTexto(t)}}
 function guardarTexto(){flushSave();Store.syncSoon(300);const el=$('#edSave');if(el){el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),1200)}toast('Guardado'+(Store.hasToken()?' y sincronizando':''))}
 function guardarComo(){flushSave();const t=S.textos[S.editing];if(!t)return;
   openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:10px">Guardar como…</div>
@@ -1582,7 +1604,132 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){guardarYa(
 window.addEventListener('pagehide',guardarYa);window.addEventListener('beforeunload',guardarYa);
 /* ============ volver al mismo sitio si el sistema cierra la app en segundo plano ============ */
 function scrollVista(){return S.view==='vEd'?($('#edWrap')||{}).scrollTop||0:(window.scrollY||document.scrollingElement.scrollTop||0)}
-function guardarEstado(){try{const e={t:Date.now(),view:S.view==='vEsc'?'vSes':S.view,editing:S.view==='vEd'?S.editing:null,setOpen:S.setOpen||null,mCarpeta:S.mCarpeta||null,ajTab:S.ajTab||'g',ajDesde:S.ajDesde||null,scroll:scrollVista(),q:($('#mSearch')||{}).value||''};
+
+/* ============ revisiones compartidas ============ */
+const ICO_REV='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l4 4M13 20h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const REV_MARCA='---STANDUPP-REVISION---';
+const RV={id:null,hist:[],r:null};
+const revsLista=()=>Object.values(S.revs||{}).sort((a,b)=>(b.editado||0)-(a.editado||0));
+const nomArch=t=>(t||'texto').replace(/[\\/:*?"<>|]+/g,'').slice(0,60).trim()||'texto';
+function htmlParaRev(t){const d=document.createElement('div');d.innerHTML=t.html||'';d.querySelectorAll('[data-foto]').forEach(x=>(x.closest('figure')||x).remove());d.querySelectorAll('img').forEach(x=>x.remove());return d.innerHTML}
+function pedirNombreRev(titulo,txt,boton,fn){openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:6px">${esc(titulo)}</div><div class="s" style="line-height:1.5;margin-bottom:12px">${txt}</div>
+   <input id="rnN" value="${esc(S.cfg.miNombre||'')}" placeholder="Tu nombre (lo verá la otra persona)">
+   <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="rnX">Cancelar</button><button class="btn" style="flex:1" id="rnY">${esc(boton)}</button></div>`);
+  $('#rnX').onclick=closeSheet;$('#rnY').onclick=()=>{const n=$('#rnN').value.trim();if(!n)return toast('Escribe tu nombre');if(n!==S.cfg.miNombre){S.cfg.miNombre=n;S.cfg.editado=now();Store.cfg()}closeSheet();fn(n)}}
+async function compartirRev(paq,archivo,msg){
+  const txt=`Revisión de stand UPP comedy\n${msg}\n\nPara abrirla: en stand UPP ve a Mesa → Revisiones → Abrir archivo de revisión (o pulsa Compartir sobre este archivo y elige stand UPP).\n\n${REV_MARCA}\n`+JSON.stringify(paq);
+  const f=new File([txt],archivo,{type:'text/plain'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:archivo});toast('Archivo enviado');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=archivo;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+  toast('Archivo guardado en Descargas: mándalo por WhatsApp o correo')}
+const paqPedida=r=>({app:'standupp',tipo:'revision',v:1,estado:'pedida',id:r.id,origen:r.origen,titulo:r.titulo,autor:r.autor,html:r.html,fecha:r.enviada||now()});
+const paqDevuelta=r=>({app:'standupp',tipo:'revision',v:1,estado:'devuelta',id:r.idOrig,origen:r.origen,titulo:r.titulo,autor:r.autor,revisor:r.revisor,html:r.html,marcas:r.marcas,fecha:r.devuelta||now()});
+function enviarRevision(t){if(S.editing===t.id)flushSave();
+  pedirNombreRev('Enviar «'+(t.titulo||'Sin título')+'» para revisión','Se crea un archivo para mandarlo por WhatsApp o correo a otra persona con stand UPP. Podrá tachar, sugerir cambios y añadir notas, pero <b>no puede cambiar tu texto ni quedarse con una copia</b>. Cuando te lo devuelva, verás sus marcas en Mesa → Revisiones.','Crear y enviar',n=>{
+    const r={id:uid(),mia:true,origen:t.id,titulo:t.titulo||'Sin título',autor:n,html:htmlParaRev(t),estado:'enviada',enviada:now(),editado:now()};
+    S.revs[r.id]=r;Store.put('revs',r);if(S.view==='vMesa')renderMesa();
+    compartirRev(paqPedida(r),'Revision - '+nomArch(r.titulo)+'.txt',n+' te pide que revises «'+r.titulo+'».')})}
+function leerPaqRev(txt){const i=txt.indexOf(REV_MARCA),j=txt.indexOf('{',i>=0?i:0);if(j<0)throw 0;const p=JSON.parse(txt.slice(j));if(p.app!=='standupp'||p.tipo!=='revision'||!p.id||typeof p.html!=='string')throw 0;return p}
+function importarRevision(txt){let p;try{p=leerPaqRev(txt)}catch(e){return toast('Ese archivo no es una revisión de stand UPP')}
+  if(p.estado==='devuelta'){
+    let r=S.revs[p.id];
+    if(!r&&!S.textos[p.origen])return toast('Esta revisión es de un texto que no está en este aparato');
+    if(r&&!r.mia)return toast('Esta revisión la hiciste tú: se la tienes que mandar a '+(r.autor||'su autor'));
+    if(r&&r.marcas&&r.revisor!==p.revisor){const id=uid();r={...r,id};}
+    r={...(r||{id:p.id,mia:true,origen:p.origen,titulo:p.titulo,autor:p.autor,html:p.html,enviada:p.fecha}),marcas:p.marcas||'',revisor:p.revisor||'Alguien',estado:'devuelta',devuelta:now(),visto:false,editado:now()};
+    S.revs[r.id]=r;Store.put('revs',r);abrirRev(r.id);toast('Revisión de '+r.revisor);return}
+  const id='r-'+p.id;let r=S.revs[id];
+  if(!r){r={id,mia:false,idOrig:p.id,origen:p.origen,titulo:p.titulo||'Sin título',autor:p.autor||'Alguien',html:p.html,marcas:null,estado:'pendiente',recibida:now(),editado:now()};S.revs[id]=r;Store.put('revs',r);toast(r.autor+' te pide que revises «'+r.titulo+'»')}
+  abrirRev(id)}
+async function recibirCompartido(){if(!/[?&]compartido=1/.test(location.search))return;history.replaceState(null,'',location.pathname);
+  try{const c=await caches.open('standupp-compartido'),res=await c.match('./__compartido');if(!res)return;const t=await res.text();await c.delete('./__compartido');importarRevision(t)}catch(e){toast('No se ha podido abrir el archivo compartido')}}
+function hojaRevisiones(){const L=revsLista();
+  const g=(arr,tit,sub)=>arr.length?`<div class="lbl" style="margin:14px 0 6px">${tit}</div>`+arr.map(r=>`<button class="ftile" data-rv="${r.id}" style="width:100%;margin-bottom:6px">${ICO_REV}<span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.titulo)}</span><span class="s">${sub(r)}</span></span></button>`).join(''):'';
+  openSheet(`<div class="grab"></div><div class="t" style="font-size:17px;margin-bottom:10px">Revisiones</div>
+   <button class="btn" id="rvAbrir" style="width:100%">Abrir archivo de revisión</button><input type="file" id="rvFile" accept=".txt,text/plain" hidden>
+   <div class="s" style="line-height:1.5;margin-top:8px">Te llega como archivo por WhatsApp o correo: guárdalo y ábrelo aquí. En el móvil también puedes mantenerlo pulsado en WhatsApp → Compartir → stand UPP.</div>
+   ${g(L.filter(r=>r.mia&&r.estado==='devuelta'),'Te las han devuelto',r=>'Revisado por '+esc(r.revisor)+' · '+fecha(r.devuelta||r.editado)+(r.visto?'':' · <b style="color:var(--pink)">nueva</b>'))}
+   ${g(L.filter(r=>!r.mia&&r.estado!=='devuelta'),'Te piden que revises',r=>'De '+esc(r.autor)+' · '+fecha(r.recibida||r.editado))}
+   ${g(L.filter(r=>r.mia&&r.estado==='enviada'),'Enviadas, esperando respuesta',r=>'Enviada '+fecha(r.enviada||r.editado))}
+   ${g(L.filter(r=>!r.mia&&r.estado==='devuelta'),'Ya devueltas por ti',r=>'De '+esc(r.autor)+' · devuelta '+fecha(r.devuelta||r.editado))}
+   ${L.length?'':'<div class="empty" style="padding:18px 6px">Aún no hay revisiones.<br>Para pedir una: menú ⋯ de un texto → <b>Enviar para revisión</b>.</div>'}`);
+  $('#rvAbrir').onclick=()=>$('#rvFile').click();
+  $('#rvFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();closeSheet();importarRevision(t)};
+  $$('#sheet [data-rv]').forEach(b=>b.onclick=()=>{closeSheet();abrirRev(b.dataset.rv)})}
+function abrirRev(id){const r=S.revs[id];if(!r)return;RV.id=id;RV.hist=[];RV.r=null;
+  if(r.mia&&r.estado==='devuelta'&&!r.visto){r.visto=true;r.editado=now();Store.put('revs',r)}
+  go('vRev');renderRev();scrollTo(0,0)}
+const rvEdita=r=>r&&!r.mia&&r.estado!=='devuelta';
+function envolverO(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode()){if(!n.data.trim()||n.parentNode.closest('ins,.rv-nota,.rv-o'))continue;ns.push(n)}
+  ns.forEach(t=>{const s=document.createElement('span');s.className='rv-o';t.before(s);s.appendChild(t)})}
+function renderRev(){const r=S.revs[RV.id];if(!r)return go('vMesa');const ed_=rvEdita(r),doc=$('#rvDoc');
+  const sub=r.mia?(r.estado==='devuelta'?'Revisado por '+esc(r.revisor):'Enviado para revisar · esperando que te lo devuelvan'):'Texto de '+esc(r.autor)+(ed_?' · para revisar':' · ya devuelto');
+  $('#rvTop').innerHTML=`<button class="ib" id="rvBack" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div style="flex:1;min-width:0"><div class="t" style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.titulo)}</div><div class="s">${sub}</div></div>
+   ${ed_?'<button class="btn sm" id="rvDev">Devolver</button>':''}`;
+  $('#rvBack').onclick=()=>{ponerCur(null);go('vMesa')};if($('#rvDev'))$('#rvDev').onclick=devolverRev;
+  const leg=`<div class="rvleg"><span class="rv-o">Original</span> · <del>tachado</del> · <ins>sugerencia</ins> · <span class="rv-nota">nota</span></div>`;
+  if(ed_){$('#rvBar').innerHTML=`<button class="btn ghost sm" data-op="tachar">Tachar</button><button class="btn ghost sm" data-op="cambiar">Cambiar por…</button><button class="btn ghost sm" data-op="anadir">Añadir</button><button class="btn ghost sm" data-op="nota" style="color:#3D85FF">Nota</button><button class="btn ghost sm" data-op="deshacer" ${RV.hist.length?'':'disabled style="opacity:.4"'}>↶</button>`;
+    $('#rvInfo').innerHTML=leg+`<div class="s" style="line-height:1.5;margin-top:4px">Mantén pulsado para <b>seleccionar</b> una palabra o frase, o <b>toca</b> donde quieras añadir algo. Toca una marca para cambiarla o quitarla. Se guarda solo.</div>`;
+    $$('#rvBar [data-op]').forEach(b=>b.onclick=()=>opRev(b.dataset.op))}
+  else{const txt=!!S.textos[r.origen];
+    $('#rvBar').innerHTML=r.mia?(r.estado==='devuelta'?`${txt?'<button class="btn sm" id="rvMio">Abrir mi texto</button>':''}<button class="btn ghost sm" id="rvDel">Borrar revisión</button>`:`<button class="btn ghost sm" id="rvRe">Volver a enviar el archivo</button><button class="btn ghost sm" id="rvDel">Cancelar</button>`)
+      :`<button class="btn ghost sm" id="rvRe">Volver a enviar a ${esc(r.autor)}</button><button class="btn ghost sm" id="rvDel">Borrar mi copia</button>`;
+    $('#rvInfo').innerHTML=leg+(r.mia&&r.estado!=='devuelta'?'<div class="s" style="margin-top:4px">Aún no te la han devuelto. Cuando te llegue el archivo, ábrelo en Mesa → Revisiones.</div>':'')+(!r.mia?'<div class="s" style="margin-top:4px">Ya se la has devuelto. Es solo de lectura y no se puede copiar.</div>':'');
+    if($('#rvMio'))$('#rvMio').onclick=()=>openEditor(r.origen);
+    if($('#rvRe'))$('#rvRe').onclick=()=>r.mia?compartirRev(paqPedida(r),'Revision - '+nomArch(r.titulo)+'.txt',r.autor+' te pide que revises «'+r.titulo+'».'):compartirRev(paqDevuelta(r),'Revision de '+nomArch(r.revisor)+' - '+nomArch(r.titulo)+'.txt',r.revisor+' ha revisado «'+r.titulo+'».');
+    $('#rvDel').onclick=()=>confirmBox(r.mia?'¿Borrar esta revisión? Tu texto no se toca.':'¿Borrar tu copia de «'+r.titulo+'»?','Borrar',()=>{delete S.revs[r.id];Store.del('revs',r.id);go('vMesa');toast('Revisión borrada')})}
+  doc.innerHTML=r.marcas||r.html;envolverO(doc);doc.classList.toggle('edita',ed_);doc.classList.toggle('prot',!r.mia);ponerCur(null)}
+/* protección: el texto de otra persona no se copia */
+['copy','cut','dragstart','contextmenu'].forEach(ev=>$('#rvDoc').addEventListener(ev,e=>{const r=S.revs[RV.id];if(r&&!r.mia){e.preventDefault();if(ev!=='dragstart')toast('Es el texto de otra persona: no se puede copiar')}}));
+document.addEventListener('selectionchange',()=>{if(S.view!=='vRev')return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);if(!$('#rvDoc').contains(r.commonAncestorContainer)||r.collapsed)return;RV.r=r.cloneRange();ponerCur(null)});
+function rangoPunto(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);const p=document.caretPositionFromPoint&&document.caretPositionFromPoint(x,y);if(!p)return null;const r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true);return r}
+$('#rvDoc').addEventListener('click',e=>{const rv=S.revs[RV.id];if(!rvEdita(rv))return;const m=e.target.closest('del,ins,.rv-nota');if(m)return menuMarca(m);
+  const s=getSelection();if(s&&!s.isCollapsed&&$('#rvDoc').contains(s.anchorNode))return;const r=rangoPunto(e.clientX,e.clientY);if(r&&$('#rvDoc').contains(r.startContainer)){const n=r.startContainer;if(n.nodeType===3){let o=r.startOffset;while(o<n.length&&/[\p{L}\p{N}]/u.test(n.data[o]))o++;r.setStart(n,o);r.collapse(true)}RV.r=r;ponerCur(r)}});
+function ponerCur(r){let c=$('#rvCur');if(!r){if(c)c.remove();return}if(!c){c=document.createElement('div');c.id='rvCur';$('#rvWrap').appendChild(c)}
+  const b=r.getClientRects()[0]||r.getBoundingClientRect(),w=$('#rvWrap').getBoundingClientRect();c.style.left=(b.left-w.left)+'px';c.style.top=(b.top-w.top)+'px';c.style.height=Math.max(18,b.height||22)+'px'}
+function htmlRev(){const c=$('#rvDoc').cloneNode(true);c.querySelectorAll('.rv-o').forEach(s=>s.replaceWith(...s.childNodes));c.normalize();c.querySelectorAll('del,ins,.rv-nota').forEach(x=>{if(!x.textContent.trim())x.remove()});return c.innerHTML}
+function limpiarRev(){const d=$('#rvDoc');d.querySelectorAll('.rv-o,del').forEach(x=>{if(!x.textContent)x.remove()})}
+function finRev(){limpiarRev();const r=S.revs[RV.id];r.marcas=htmlRev();r.editado=now();Store.put('revs',r);RV.r=null;ponerCur(null);try{getSelection().removeAllRanges()}catch(e){}
+  const u=$('#rvBar [data-op="deshacer"]');if(u){u.disabled=!RV.hist.length;u.style.opacity=RV.hist.length?1:.4}}
+const antesRev=()=>{RV.hist.push($('#rvDoc').innerHTML);if(RV.hist.length>60)RV.hist.shift()};
+function rangoRev(sel){const r=RV.r;if(!r||!$('#rvDoc').contains(r.startContainer)){toast(sel?'Primero selecciona una palabra o frase (mantenla pulsada)':'Toca donde quieras añadirlo, o selecciona una palabra');return null}
+  if(sel&&r.collapsed){toast('Primero selecciona una palabra o frase (mantenla pulsada)');return null}return r}
+function tacharRango(r){const w=document.createTreeWalker($('#rvDoc'),NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode()){if(!r.intersectsNode(n)||n.parentNode.closest('ins,.rv-nota,del'))continue;ns.push(n)}
+  const sc=r.startContainer,so=r.startOffset,ec=r.endContainer,eo=r.endOffset,dels=[];
+  ns.forEach(t=>{let a=t===sc?so:0,b=t===ec?eo:t.length;if(a>=b)return;let x=t;if(b<x.length)x.splitText(b);if(a>0)x=x.splitText(a);if(!x.data.trim())return;const d=document.createElement('del');x.before(d);d.appendChild(x);dels.push(d)});
+  return dels}
+function puntoTras(r){let p,ref;const n=r.endContainer,o=r.endOffset;const doc=$('#rvDoc');
+  if(n.nodeType===3){ref=n.splitText(o);p=n.parentNode}else{p=n;ref=n.childNodes[o]||null}
+  while(p&&p!==doc&&p.matches&&p.matches('.rv-o,del,ins,.rv-nota')){
+    if(p.matches('ins,.rv-nota,del')||!ref){ref=p.nextSibling;p=p.parentNode;continue}
+    if(ref===p.firstChild){ref=p;p=p.parentNode;continue}
+    const c=p.cloneNode(false);let x=ref;while(x){const nx=x.nextSibling;c.appendChild(x);x=nx}p.after(c);ref=c;p=c.parentNode}
+  return {p,ref}}
+function meterRev(el,r){const {p,ref}=puntoTras(r);p.insertBefore(el,ref)}
+const nuevaMarca=(tipo,txt)=>{const e=document.createElement(tipo==='nota'?'span':'ins');if(tipo==='nota')e.className='rv-nota';e.textContent=txt;return e};
+function trasMarcas(dels,r){if(!dels.length){const x=r.cloneRange();x.collapse(false);return x}const x=document.createRange();x.setStartAfter(dels[dels.length-1]);x.collapse(true);return x}
+function pedirRev(titulo,ini,ph,boton,fn){openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:10px">${esc(titulo)}</div><textarea id="prT" rows="3" placeholder="${esc(ph)}" style="resize:vertical">${esc(ini||'')}</textarea>
+   <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="prX">Cancelar</button><button class="btn" style="flex:1" id="prY">${esc(boton)}</button></div>`);
+  setTimeout(()=>{const t=$('#prT');t.focus();t.setSelectionRange(t.value.length,t.value.length)},60);$('#prX').onclick=closeSheet;$('#prY').onclick=()=>{const v=$('#prT').value.trim();if(!v)return toast('Escribe algo');closeSheet();fn(v)}}
+function opRev(op){
+  if(op==='deshacer'){if(!RV.hist.length)return;$('#rvDoc').innerHTML=RV.hist.pop();finRev();return}
+  if(op==='tachar'){const r=rangoRev(true);if(!r)return;antesRev();const d=tacharRango(r);if(!d.length){RV.hist.pop();return toast('Eso ya está tachado o es una marca')}finRev();return}
+  if(op==='cambiar'){const r=rangoRev(true);if(!r)return;pedirRev('Cambiar «'+r.toString().trim().slice(0,40)+'» por…','','Lo que pondrías en su lugar','Cambiar',v=>{antesRev();const d=tacharRango(r);meterRev(nuevaMarca('ins',v),trasMarcas(d,r));finRev()});return}
+  if(op==='anadir'||op==='nota'){const r=rangoRev(false);if(!r)return;const nota=op==='nota';
+    pedirRev(nota?'Nota o comentario':'Añadir texto','',nota?'Ej.: aquí falta una pausa; este remate ya lo hace otro…':'Lo que añadirías aquí',nota?'Poner nota':'Añadir',v=>{antesRev();const x=r.cloneRange();x.collapse(false);meterRev(nuevaMarca(nota?'nota':'ins',v),x);finRev()})}}
+function menuMarca(m){const tipo=m.matches('del')?'del':m.matches('ins')?'ins':'nota';ponerCur(null);
+  openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:8px">${{del:'Tachado',ins:'Sugerencia',nota:'Nota'}[tipo]}</div>
+   ${tipo==='del'?`<div class="s" style="margin-bottom:12px">«${esc(m.textContent.trim().slice(0,120))}»</div>`:`<textarea id="mkT" rows="3" style="resize:vertical">${esc(m.textContent)}</textarea>`}
+   <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1;color:#FF6B6B" id="mkQ">${tipo==='del'?'Quitar tachado':'Quitar'}</button>${tipo==='del'?'':'<button class="btn" style="flex:1" id="mkG">Guardar</button>'}</div>`);
+  $('#mkQ').onclick=()=>{closeSheet();antesRev();tipo==='del'?m.replaceWith(...m.childNodes):m.remove();$('#rvDoc').normalize();finRev()};
+  if($('#mkG'))$('#mkG').onclick=()=>{const v=$('#mkT').value.trim();if(!v)return toast('Escribe algo o pulsa Quitar');closeSheet();antesRev();m.textContent=v;finRev()}}
+function devolverRev(){const r=S.revs[RV.id];if(!r)return;finRev();
+  if(!/<del\b|<ins\b|rv-nota/.test(r.marcas||''))return toast('Aún no has marcado nada');
+  pedirNombreRev('Devolver la revisión a '+r.autor,'Se crea un archivo con tus marcas para mandárselo a <b>'+esc(r.autor)+'</b>. Tu copia queda guardada solo para leer.','Crear y enviar',n=>{
+    r.revisor=n;r.estado='devuelta';r.devuelta=now();r.editado=now();Store.put('revs',r);renderRev();
+    compartirRev(paqDevuelta(r),'Revision de '+nomArch(n)+' - '+nomArch(r.titulo)+'.txt',n+' ha revisado «'+r.titulo+'».')})}
+function guardarEstado(){try{const e={t:Date.now(),view:S.view==='vEsc'?'vSes':S.view,editing:S.view==='vEd'?S.editing:null,setOpen:S.setOpen||null,rev:S.view==='vRev'?RV.id:null,mCarpeta:S.mCarpeta||null,ajTab:S.ajTab||'g',ajDesde:S.ajDesde||null,scroll:scrollVista(),q:($('#mSearch')||{}).value||''};
   if(S.view==='vEd'){const sel=getSelection();if(sel.rangeCount&&ed.contains(sel.anchorNode)){const r=document.createRange();r.selectNodeContents(ed);r.setEnd(sel.anchorNode,sel.anchorOffset);e.caret=r.toString().length}}
   localStorage.setItem('estadoUI',JSON.stringify(e))}catch(x){}}
 function caretEn(n){const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(n<=t.length){const r=document.createRange();r.setStart(t,n);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);return}n-=t.length}}
@@ -1590,6 +1737,7 @@ function restaurarEstado(e){if(!e)return;try{
   S.mCarpeta=e.mCarpeta;S.ajTab=e.ajTab;
   if(e.view==='vEd'&&e.editing&&S.textos[e.editing]){openEditor(e.editing);const vuelve=()=>{$('#edWrap').scrollTop=e.scroll||0};setTimeout(()=>{if(e.caret!=null){ed.focus({preventScroll:true});caretEn(e.caret)}vuelve()},350);setTimeout(vuelve,900)}
   else if(e.view==='vSetD'&&e.setOpen&&S.setlists[e.setOpen]){openSet(e.setOpen);setTimeout(()=>scrollTo(0,e.scroll||0),150)}
+  else if(e.view==='vRev'){if(e.rev&&S.revs[e.rev]){abrirRev(e.rev);setTimeout(()=>scrollTo(0,e.scroll||0),150)}else go('vMesa')}
   else if(e.view==='vAj'){S.ajDesde=e.ajDesde&&e.ajDesde!=='vEd'?e.ajDesde:'vIni';go('vAj');setTimeout(()=>scrollTo(0,e.scroll||0),150)}
   else if(e.view!=='vEd'&&e.view!=='vSetD'&&document.getElementById(e.view)){if(e.view==='vMesa'&&e.q)$('#mSearch').value=e.q;go(e.view);setTimeout(()=>scrollTo(0,e.scroll||0),150)}
 }catch(x){}}
@@ -2229,7 +2377,7 @@ function editStyle(id){
 
 /* ============ arranque ============ */
 const EST0=(()=>{try{const e=JSON.parse(localStorage.getItem('estadoUI')||'null');return e&&Date.now()-e.t<6*3600e3&&e.view&&e.view!=='vIni'?e:null}catch(x){return null}})();
-if(!EST0)splash();applyTheme();buildStyleCSS();go('vIni');Store.init().then(async()=>{restaurarEstado(EST0);if(!S.inicio&&S.cfg.fotoInicioId&&S.fotoInicio){S.inicio={id:S.cfg.fotoInicioId,editado:now()};S.fotoInicioDe=S.inicio.id;await IDB.set('inicio',S.inicio);Store.persist()}else if(!S.inicio&&S.fotoInicio){await fijarInicio(S.fotoInicio)}LIC.init()});
+if(!EST0)splash();applyTheme();buildStyleCSS();go('vIni');Store.init().then(async()=>{restaurarEstado(EST0);if(!S.inicio&&S.cfg.fotoInicioId&&S.fotoInicio){S.inicio={id:S.cfg.fotoInicioId,editado:now()};S.fotoInicioDe=S.inicio.id;await IDB.set('inicio',S.inicio);Store.persist()}else if(!S.inicio&&S.fotoInicio){await fijarInicio(S.fotoInicio)}LIC.init();recibirCompartido()});
 /* app instalable */
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#installCard').style.display='block'});
