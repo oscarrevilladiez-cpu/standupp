@@ -247,7 +247,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       </div>
       <button class="btn ghost sm" id="qOcr" style="align-self:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:6px"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="2"/></svg>Foto a texto</button>
       <input type="file" id="qOcrFile" accept="image/*" capture="environment" hidden>
-      <input type="file" id="qFile" accept="image/*" capture="environment" hidden>
+      <input type="file" id="qFile" accept="image/*" capture="environment" hidden><input type="file" id="qFileG" accept="image/*" hidden><input type="file" id="qOcrFileG" accept="image/*" hidden>
       <div id="qPrev"></div>
     </div>
     <div id="libTags"></div>
@@ -382,7 +382,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       <div id="tagMgr"></div>
     </div>
     </div>
-    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.1</div>
+    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.2</div>
   </section>
 
   <!-- EDITOR -->
@@ -720,15 +720,19 @@ $('#qSave').onclick=async()=>{
   S.ideas[i.id]=i;Store.put('ideas',i);sumaIdea();
   $('#qText').value='';qTB.set([]);qFoto=null;$('#qPrev').innerHTML='';renderLib();toast('Idea guardada');
 };
-$('#qPhoto').onclick=()=>$('#qFile').click();$('#qVoz').onclick=grabarNota;
-$('#qOcr').onclick=()=>{if(!(IA.on()&&S.cfg.iaFoto!==false)&&!Store.hasToken())return toast(Store.meta.conectado?'Pulsa arriba para reconectar con Google':'Conecta tu Google Drive en Ajustes para leer fotos');$('#qOcrFile').click()};
-$('#qOcrFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+function origenFoto(titulo,cam,gal){openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:12px">${esc(titulo)}</div>
+   <button class="ftile" id="ofC" style="width:100%;margin-bottom:8px"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Hacer una foto con la cámara</span></button>
+   <button class="ftile" id="ofG" style="width:100%"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Elegir de la galería del teléfono</span></button>`);
+  $('#ofC').onclick=()=>{closeSheet();$(cam).click()};$('#ofG').onclick=()=>{closeSheet();$(gal).click()}}
+$('#qPhoto').onclick=()=>origenFoto('Añadir foto a la idea','#qFile','#qFileG');$('#qVoz').onclick=grabarNota;
+$('#qOcr').onclick=()=>{if(!(IA.on()&&S.cfg.iaFoto!==false)&&!Store.hasToken())return toast(Store.meta.conectado?'Pulsa arriba para reconectar con Google':'Conecta tu Google Drive en Ajustes para leer fotos');origenFoto('Foto para leer el texto','#qOcrFile','#qOcrFileG')};
+$('#qOcrFileG').onchange=e=>$('#qOcrFile').onchange(e);$('#qOcrFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   const big=await shrink(f,1800,.88);qFoto=await shrink(f);toast('Leyendo la foto…');
   try{const txt=IA.on()&&S.cfg.iaFoto!==false?await IA.leerFoto(big):await Store.ocr(big);const q=$('#qText');q.value=(q.value?q.value+'\n':'')+(txt||'');
     $('#qPrev').innerHTML=`<div class="row"><img src="${qFoto}" style="height:70px;border-radius:8px"><span class="s" style="flex:1">${txt?'Texto leído: revísalo arriba y guarda':'No se ha encontrado texto en la foto'}</span><button class="btn ghost sm" id="qPx">Quitar foto</button></div>`;
     $('#qPx').onclick=()=>{qFoto=null;$('#qPrev').innerHTML=''};q.focus();
   }catch(err){toast('No se ha podido leer la foto. Comprueba la conexión con Google')}};
-$('#qFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;qFoto=await shrink(f);$('#qPrev').innerHTML=`<div class="row"><img src="${qFoto}" style="height:70px;border-radius:8px"><button class="btn ghost sm" id="qPx">Quitar foto</button></div>`;$('#qPx').onclick=()=>{qFoto=null;$('#qPrev').innerHTML=''};e.target.value=''};
+$('#qFileG').onchange=e=>$('#qFile').onchange(e);$('#qFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;qFoto=await shrink(f);$('#qPrev').innerHTML=`<div class="row"><img src="${qFoto}" style="height:70px;border-radius:8px"><button class="btn ghost sm" id="qPx">Quitar foto</button></div>`;$('#qPx').onclick=()=>{qFoto=null;$('#qPrev').innerHTML=''};e.target.value=''};
 function shrink(file,max=1000,q=.72){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let d=c.toDataURL('image/jpeg',q);if(d.length>240000)d=c.toDataURL('image/jpeg',.5);res(d)};im.src=r.result};r.readAsDataURL(file)})}
 
 /* --- Mesa --- */
