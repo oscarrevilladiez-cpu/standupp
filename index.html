@@ -387,7 +387,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       <div id="tagMgr"></div>
     </div>
     </div>
-    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.4</div>
+    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.5</div>
   </section>
 
   <!-- EDITOR -->
@@ -802,13 +802,13 @@ function renderMesa(){
   const verChipCarp=!(dentro&&scope==='aqui');
   $('#mList').innerHTML=list.length?list.map(t=>`
     <div class="card" data-id="${t.id}" style="cursor:pointer">
-      <div class="row"><div class="t">${esc(t.titulo||'Sin título')}</div><span style="display:flex;gap:6px;align-items:center">${estChip(t.estado)}<span class="mact"><button data-ma="open" data-id="${t.id}">Abrir</button><button data-ma="ver" data-id="${t.id}">Nueva versión</button><button data-ma="mov" data-id="${t.id}">Mover a…</button><button data-ma="rev" data-id="${t.id}">Revisión</button><button data-ma="del" data-id="${t.id}" class="del">Borrar</button></span><button class="ib mdots" data-mm="${t.id}" aria-label="Opciones del texto" style="width:32px;height:32px;color:var(--mute)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></span></div>
+      <div class="row"><div class="t">${esc(t.titulo||'Sin título')}</div><span style="display:flex;gap:6px;align-items:center">${estChip(t.estado)}<span class="mact"><button data-ma="open" data-id="${t.id}">Abrir</button><button data-ma="ver" data-id="${t.id}">Nueva versión</button><button data-ma="mov" data-id="${t.id}">Mover a…</button><button data-ma="esq" data-id="${t.id}">Esquema</button><button data-ma="rev" data-id="${t.id}">Revisión</button><button data-ma="del" data-id="${t.id}" class="del">Borrar</button></span><button class="ib mdots" data-mm="${t.id}" aria-label="Opciones del texto" style="width:32px;height:32px;color:var(--mute)"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button></span></div>
       <div class="s" style="margin:6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(strip(t.html).slice(0,160))||'Vacío'}</div>
       <div class="row"><div>${verChipCarp&&carpeta(t.carpeta)?`<span class="chip" style="border-color:var(--pink);color:var(--pink)">📁 ${esc(carpeta(t.carpeta).nombre)}</span>`:''}${(t.etiquetas||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><div class="s" style="white-space:nowrap">${t.stats?`${t.stats.remates} rem · ${durTxt(minOf(t.stats))} · `:''}${fecha(t.editado)}</div></div>
       <div class="row" style="margin-top:4px"><span class="s" style="color:var(--amber)">${t.stats&&t.stats.pend?`${t.stats.pend} pendiente${t.stats.pend>1?'s':''}`:''}</span>${notaChip(t.id)}</div>
     </div>`).join(''):`<div class="empty">${buscando?'Nada coincide con la búsqueda.'+(dentro&&scope==='aqui'?'<br>Prueba «En toda la Mesa».':''):dentro?'Esta carpeta está vacía.<br>Crea un texto con «+ Nuevo» o mueve uno aquí con el icono de carpeta.':cs.length?'No hay textos sueltos: todos están en carpetas.':'Aún no hay textos.<br>Crea uno nuevo o pasa una idea desde la Libreta.'}</div>`;
   $$('#mList .card').forEach(c=>c.onclick=e=>{const mm=e.target.closest('[data-mm]');if(mm){e.stopPropagation();return menuTexto(S.textos[mm.dataset.mm])}
-    const ma=e.target.closest('[data-ma]');if(ma){e.stopPropagation();const t=S.textos[ma.dataset.id],a=ma.dataset.ma;if(a==='open')return openEditor(t.id);if(a==='ver')return nuevaVersion(t,false);if(a==='mov')return moverTexto(t);if(a==='rev')return enviarRevision(t);if(a==='del')return borrarTexto(t)}openEditor(c.dataset.id)});
+    const ma=e.target.closest('[data-ma]');if(ma){e.stopPropagation();const t=S.textos[ma.dataset.id],a=ma.dataset.ma;if(a==='open')return openEditor(t.id);if(a==='ver')return nuevaVersion(t,false);if(a==='mov')return moverTexto(t);if(a==='rev')return enviarRevision(t);if(a==='esq')return esquema(t);if(a==='del')return borrarTexto(t)}openEditor(c.dataset.id)});
 }
 const strip=h=>{const d=document.createElement('div');d.innerHTML=(h||'').replace(/<\/(p|li|div)>/g,' </$1>');return d.textContent.replace(/\s+/g,' ').trim()};
 const durTxt=m=>{const s=Math.round((m||0)*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1012,9 +1012,10 @@ $('#edInfo').onclick=()=>{const t=S.textos[S.editing];if(!t)return;flushSave();
   <div class="lbl">Pases de este texto</div>${pasesDe(t.id).map(p=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="font-size:13px">${esc(p.local||(paseTipo(p)==='ensayo'?'Ensayo':'Sin local'))}${p.ciudad?' <span class="s">('+esc(p.ciudad)+')</span>':''} <span class="s">· ${fechaCorta(p.fecha)}</span></span>${starsTxt(p.notas[t.id])}</div>`).join('')||'<div class="s">Aún no se ha probado en ningún pase.</div>'}
   <div class="s" style="margin-top:14px">Creado ${fecha(t.creado)} · editado ${fecha(t.editado)}</div>
   <div class="row" style="margin-top:14px;gap:8px"><button class="btn ghost" id="fPag" style="flex:1">Ver como página</button><button class="btn ghost" id="fPr" style="flex:1">Imprimir / PDF</button></div>
+  <button class="ftile" id="fEsq" style="width:100%;margin-top:8px">${ICO_ESQ}<span>Esquema <span class="s">(bloques y chistes numerados)</span></span></button>
   <button class="ftile" id="fRev" style="width:100%;margin-top:8px">${ICO_REV}<span>Enviar para revisión <span class="s">(otro cómico tacha, sugiere y anota)</span></span></button>
   <div class="row" style="margin-top:8px"><button class="btn ghost" id="fDel" style="flex:1">Borrar texto</button><button class="btn" id="fOk" style="flex:1">Hecho</button></div>`);
-  $('#fRev').onclick=()=>{closeSheet();enviarRevision(t)};
+  $('#fRev').onclick=()=>{closeSheet();enviarRevision(t)};$('#fEsq').onclick=()=>{closeSheet();esquema(t)};
   const est0=t.estado;const ftb=tagBox($('#fT'),t.etiquetas,()=>(t.titulo||'')+' '+strip(t.html));
   $$('#fE .chip').forEach(c=>c.onclick=()=>{t.estado=c.dataset.e;$$('#fE .chip').forEach(x=>x.classList.toggle('on',x===c))});
   $$('#fC .chip').forEach(c=>c.onclick=()=>{t.categoria=c.dataset.c;$$('#fC .chip').forEach(x=>x.classList.toggle('on',x===c))});
@@ -1588,12 +1589,13 @@ function nuevaVersion(t,abrir){const n=duplicarTexto(t,'',true);toast('Creada «
 function menuTexto(t){const vs=Object.values(S.textos).filter(x=>(t.versionDe||t.id)&&(x.id===(t.versionDe||t.id)||x.versionDe===(t.versionDe||t.id))).length;
   openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:2px">${esc(t.titulo||'Sin título')}</div><div class="s" style="margin-bottom:12px">${fecha(t.editado)}${vs>1?` · ${vs} versiones`:''}</div>
    <button class="ftile" id="mmO" style="width:100%;margin-bottom:8px">✎<span>Abrir</span></button>
+   <button class="ftile" id="mmE" style="width:100%;margin-bottom:8px">${ICO_ESQ}<span>Esquema <span class="s">(bloques y chistes numerados, para imprimir o copiar)</span></span></button>
    <button class="ftile" id="mmV" style="width:100%;margin-bottom:8px">⧉<span>Nueva versión <span class="s">(copia para trabajar sobre ella; el original no se toca)</span></span></button>
    <button class="ftile" id="mmC" style="width:100%;margin-bottom:8px">${ICO_CARP}<span>Mover a carpeta</span></button>
    <button class="ftile" id="mmR" style="width:100%;margin-bottom:8px">${ICO_REV}<span>Enviar para revisión <span class="s">(otro cómico con stand UPP tacha, sugiere y anota)</span></span></button>${(n=>n?`<button class="ftile" id="mmRV" style="width:100%;margin-bottom:8px">${ICO_REV}<span>Ver revisiones recibidas <span class="s">(${n})</span></span></button>`:'')(revsLista().filter(r=>r.mia&&r.origen===t.id&&r.estado==='devuelta').length)}
    <button class="ftile" id="mmB" style="width:100%;color:#FF6B6B">🗑<span>Borrar</span></button>`);
   $('#mmO').onclick=()=>{closeSheet();openEditor(t.id)};$('#mmV').onclick=()=>{closeSheet();nuevaVersion(t,false)};
-  $('#mmC').onclick=()=>moverTexto(t);$('#mmR').onclick=()=>{closeSheet();enviarRevision(t)};if($('#mmRV'))$('#mmRV').onclick=()=>{closeSheet();const rs=revsLista().filter(r=>r.mia&&r.origen===t.id&&r.estado==='devuelta');rs.length===1?abrirRev(rs[0].id):hojaRevisiones()};$('#mmB').onclick=()=>{closeSheet();borrarTexto(t)}}
+  $('#mmC').onclick=()=>moverTexto(t);$('#mmE').onclick=()=>{closeSheet();esquema(t)};$('#mmR').onclick=()=>{closeSheet();enviarRevision(t)};if($('#mmRV'))$('#mmRV').onclick=()=>{closeSheet();const rs=revsLista().filter(r=>r.mia&&r.origen===t.id&&r.estado==='devuelta');rs.length===1?abrirRev(rs[0].id):hojaRevisiones()};$('#mmB').onclick=()=>{closeSheet();borrarTexto(t)}}
 function guardarTexto(){flushSave();Store.syncSoon(300);const el=$('#edSave');if(el){el.classList.add('ok');setTimeout(()=>el.classList.remove('ok'),1200)}toast('Guardado'+(Store.hasToken()?' y sincronizando':''))}
 function guardarComo(){flushSave();const t=S.textos[S.editing];if(!t)return;
   openSheet(`<div class="grab"></div><div class="t" style="font-size:16px;margin-bottom:10px">Guardar como…</div>
@@ -1740,6 +1742,34 @@ function devolverRev(){const r=S.revs[RV.id];if(!r)return;finRev();
   pedirNombreRev('Devolver la revisión a '+r.autor,'Se crea un archivo con tus marcas para mandárselo a <b>'+esc(r.autor)+'</b>. Tu copia queda guardada solo para leer.','Crear y enviar',n=>{
     r.revisor=n;r.estado='devuelta';r.devuelta=now();r.editado=now();Store.put('revs',r);renderRev();
     compartirRev(paqDevuelta(r),'Revision de '+nomArch(n)+' - '+nomArch(r.titulo)+'.txt',n+' ha revisado «'+r.titulo+'».')})}
+
+/* ============ esquema de un texto ============ */
+const ICO_ESQ='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M12 18h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="2.5" y="8.5" font-size="7" font-weight="800" fill="currentColor" font-family="Inter,sans-serif">1</text><text x="2.5" y="14.5" font-size="7" font-weight="800" fill="currentColor" font-family="Inter,sans-serif">2</text><circle cx="8" cy="18" r="1.2" fill="currentColor"/></svg>';
+function primerasPalabras(c,n=9){const d=document.createElement('div');d.innerHTML=c.join('');d.querySelectorAll('[data-st="acting"],[data-st="nota"],img,figure').forEach(x=>x.remove());
+  d.querySelectorAll('p,li,div,br').forEach(x=>x.insertAdjacentText('afterend',' '));
+  const w=(d.textContent||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);return w.length?w.slice(0,n).join(' ')+(w.length>n?'…':''):'(solo acting o notas)'}
+function datosEsquema(t){const d=document.createElement('div');d.innerHTML=t.html||'';const m=modeloDe(d);
+  return m.map((b,i)=>({n:i+1,nombre:b.nombre,dur:minDeHTML(b.tit+b.chistes.map(c=>c.join('')).join('')),chistes:b.chistes.map((c,j)=>({n:(i+1)+'.'+(j+1),txt:primerasPalabras(c),rem:remDeHTML(c.join(''))}))}))}
+function esquema(t){if(S.editing===t.id)flushSave();const B=datosEsquema(t),nCh=B.reduce((a,b)=>a+b.chistes.length,0),tot=minOf(statsOf(t));
+  const sinBloques=!B.some(b=>b.nombre!=='Inicio');
+  openSheet(`<div class="grab"></div><div class="t" style="font-size:17px">Esquema · ${esc(t.titulo||'Sin título')}</div>
+   <div class="s" style="margin:2px 0 12px">${B.length} bloque${B.length===1?'':'s'} · ${nCh} chiste${nCh===1?'':'s'} · ${durTxt(tot)}</div>
+   <div id="esqL" style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px">
+   ${B.length?B.map(b=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:var(--pink);min-width:20px">${b.n}</b><b style="flex:1">${esc(b.nombre)}</b><span class="s">${durTxt(b.dur)}</span></div>
+     ${b.chistes.map(c=>`<div style="display:flex;gap:8px;margin:5px 0 0 6px;font-size:14px;line-height:1.35"><span class="s" style="min-width:28px;font-variant-numeric:tabular-nums">${c.n}</span><span style="flex:1">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')
+     :'<div class="empty" style="padding:16px 4px">Este texto está vacío.</div>'}</div>
+   ${sinBloques&&B.length?'<div class="s" style="margin-top:8px;line-height:1.45">Consejo: pon líneas con estilo <b>Título del bloque</b> y corta los chistes con <b>✂</b> para que el esquema salga dividido.</div>':''}
+   <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="esqC">Copiar</button><button class="btn" style="flex:1" id="esqP">Imprimir / PDF</button></div>`);
+  $('#esqC').onclick=async()=>{const txt=[(t.titulo||'Sin título').toUpperCase(),B.length+' bloques · '+nCh+' chistes · '+durTxt(tot),''].concat(B.flatMap(b=>[b.n+'. '+b.nombre+' ('+durTxt(b.dur)+')',...b.chistes.map(c=>'   '+c.n+'  '+c.txt),''])).join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('Esquema copiado: pégalo donde quieras')}catch(e){toast('No se ha podido copiar')}};
+  $('#esqP').onclick=()=>{closeSheet();imprimirEsquema(t,B,nCh,tot)}}
+function imprimirEsquema(t,B,nCh,tot){
+  $('#printArea').innerHTML=`<h1 style="font-size:24pt;margin:0 0 3pt">${esc(t.titulo||'Sin título')}</h1>
+   <div style="font-size:11pt;color:#666;margin-bottom:14pt">Esquema · ${B.length} bloques · ${nCh} chistes · ${durTxt(tot)}</div>
+   ${B.map(b=>`<div style="break-inside:avoid;margin:0 0 12pt"><div style="display:flex;align-items:baseline;gap:8pt;border-bottom:1.5pt solid #222;padding-bottom:3pt;margin-bottom:5pt"><span style="font-size:17pt;font-weight:800;min-width:22pt">${b.n}</span><span style="font-size:17pt;font-weight:800;flex:1">${esc(b.nombre)}</span><span style="font-size:10pt;color:#777">${durTxt(b.dur)}</span></div>
+     ${b.chistes.map(c=>`<div style="display:flex;gap:8pt;font-size:13pt;line-height:1.35;margin:3pt 0 3pt 4pt"><span style="color:#999;min-width:30pt">${c.n}</span><span style="flex:1">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')}
+   <div style="margin-top:14pt;font-size:9pt;color:#999">stand UPP comedy</div>`;
+  window.print()}
 function guardarEstado(){try{const e={t:Date.now(),view:S.view==='vEsc'?'vSes':S.view,editing:S.view==='vEd'?S.editing:null,setOpen:S.setOpen||null,rev:S.view==='vRev'?RV.id:null,mCarpeta:S.mCarpeta||null,ajTab:S.ajTab||'g',ajDesde:S.ajDesde||null,scroll:scrollVista(),q:($('#mSearch')||{}).value||''};
   if(S.view==='vEd'){const sel=getSelection();if(sel.rangeCount&&ed.contains(sel.anchorNode)){const r=document.createRange();r.selectNodeContents(ed);r.setEnd(sel.anchorNode,sel.anchorOffset);e.caret=r.toString().length}}
   localStorage.setItem('estadoUI',JSON.stringify(e))}catch(x){}}
