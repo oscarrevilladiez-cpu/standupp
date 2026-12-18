@@ -387,7 +387,7 @@ body.light #vEd.pagmode #ed hr[data-sep]::after{background:#fff}
       <div id="tagMgr"></div>
     </div>
     </div>
-    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.5</div>
+    <div class="s" style="text-align:center;margin-top:16px">stand UPP comedy · versión 11.6</div>
   </section>
 
   <!-- EDITOR -->
@@ -461,7 +461,8 @@ const icoHTML=i=>ICONS[i]||esc(i);
 const PALETA=['#F5F2F6','#FF3E8E','#FF8DBD','#B48CFF','#6EA8FF','#3FC1B0','#A3E05E','#3DDC97','#FFB547','#FF8A50','#FF4D4D','#857e8c'];
 
 const DEF_STYLES=[
- {id:'titulo',nombre:'Título del bloque',icono:'T',color:'#F5F2F6',negrita:1,tam:1.3,marco:'linea',soloLinea:1,cuentaTiempo:0,fijo:1,enBarra:1},
+ {id:'titulo',nombre:'Título del bloque',icono:'B',color:'#F5F2F6',negrita:1,tam:1.3,marco:'linea',soloLinea:1,cuentaTiempo:0,fijo:1,enBarra:1,destacado:1},
+ {id:'chtit',nombre:'Título del chiste',icono:'Ch',color:'#4FC3F7',negrita:1,tam:1.08,soloLinea:1,cuentaTiempo:0,fijo:1,enBarra:1,destacado:1},
  {id:'remate',nombre:'Remate',icono:'R',color:'#FF3E8E',negrita:1,fondo:1,cuentaRemate:1,cuentaTiempo:1,fijo:1,enBarra:1},
  {id:'acting',nombre:'Acting',icono:'( )',color:'#FFB547',cursiva:1,antes:'(',despues:')',cuentaTiempo:0,fijo:1,enBarra:1},
  {id:'tag',nombre:'Tag',icono:'+1',color:'#FF8DBD',negrita:1,cuentaRemate:1,cuentaTiempo:1,enBarra:1},
@@ -604,6 +605,8 @@ function setSync(msg){try{renderFotoEstado()}catch(e){}pillSync();
   $('#gConnect').onclick=()=>{if(conectado)Store.sync();else Store.connect()};
 }
 function ensureFixed(){ // los fijos siempre existen
+  const tb=S.cfg.estilos.find(x=>x.id==='titulo');if(tb){if(tb.icono==='T')tb.icono='B';tb.destacado=1}
+  if(!S.cfg.estilos.some(x=>x.id==='chtit')){const i=S.cfg.estilos.findIndex(x=>x.id==='titulo');S.cfg.estilos.splice(i+1,0,{...DEF_STYLES.find(d=>d.id==='chtit')})}
   const ids=new Set(S.cfg.estilos.map(s=>s.id));
   DEF_STYLES.filter(d=>d.fijo&&!ids.has(d.id)).forEach(d=>S.cfg.estilos.unshift({...d}));
 }
@@ -927,7 +930,7 @@ function markActive(){const s=getSelection();if(!s.rangeCount)return;const n=s.a
   $$('#stBar .sb').forEach(b=>b.classList.toggle('act',act.has(b.dataset.s)))}
 
 function renderStyleBar(){
-  $('#stBar').innerHTML=S.cfg.estilos.filter(s=>s.enBarra).map((s,i)=>`${i===3?'<span class="vsep"></span>':''}<button class="sb" data-s="${s.id}" title="${esc(s.nombre)}" style="background:${soft(s.color,S.cfg.tema==='light'?.10:.15)};color:${forTheme(s.color)};${s.marco==='recuadro'?`outline:1.5px dashed ${forTheme(s.color)};outline-offset:-3px;`:''}"><span class="sbi">${icoHTML(s.icono)}</span><span class="sbn">${esc(s.nombre)}</span></button>`).join('')+`<button class="sb" id="sbNew" style="background:var(--panel2);color:var(--mute)"><span class="sbi">+</span><span class="sbn">Nuevo estilo</span></button>`;
+  $('#stBar').innerHTML=S.cfg.estilos.filter(s=>s.enBarra).map((s,i)=>`${i===2||i===4?'<span class="vsep"></span>':''}<button class="sb" data-s="${s.id}" title="${esc(s.nombre)}" style="background:${soft(s.color,s.destacado?(S.cfg.tema==='light'?.22:.30):(S.cfg.tema==='light'?.10:.15))};color:${forTheme(s.color)};${s.destacado?`box-shadow:inset 0 0 0 1.5px ${soft(forTheme(s.color),.7)};`:''}${s.marco==='recuadro'?`outline:1.5px dashed ${forTheme(s.color)};outline-offset:-3px;`:''}"><span class="sbi">${icoHTML(s.icono)}</span><span class="sbn">${esc(s.nombre)}</span></button>`).join('')+`<button class="sb" id="sbNew" style="background:var(--panel2);color:var(--mute)"><span class="sbi">+</span><span class="sbn">Nuevo estilo</span></button>`;
   $$('#stBar .sb[data-s]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>applyStyle(b.dataset.s);
     let lp;b.ontouchstart=()=>{lp=setTimeout(()=>{lp='x';editStyle(b.dataset.s)},650)};b.ontouchend=e=>{if(lp==='x'){e.preventDefault()}clearTimeout(lp)}});
   $('#sbNew').onmousedown=e=>e.preventDefault();$('#sbNew').onclick=()=>editStyle(null);
@@ -1033,7 +1036,16 @@ function pasesDe(id){return Object.values(S.pases).filter(p=>p.notas&&p.notas[id
 function notaMedia(id){const ps=pasesDe(id);if(!ps.length)return null;return ps.reduce((s,p)=>s+(+p.notas[id]),0)/ps.length}
 function starsTxt(n){if(n==null)return '';const r=Math.round(n);return `<span style="white-space:nowrap"><span style="color:var(--pink);letter-spacing:1px">${'★'.repeat(r)}</span><span style="color:var(--faint);letter-spacing:1px">${'★'.repeat(5-r)}</span></span>`}
 function notaChip(id){const ps=pasesDe(id);if(!ps.length)return '';return `<span class="s" style="white-space:nowrap">${ps.length} pase${ps.length>1?'s':''} · <b style="color:var(--pink)">★ ${notaMedia(id).toFixed(1).replace('.',',')}</b></span>`}
-function setDur(s){return (s.items||[]).reduce((a,id)=>a+(TX(id)?minOf(statsOf(TX(id))):0),0)}
+function setDur(s){return (s.items||[]).reduce((a,id)=>{const t=itemTX(s,id);return a+(t?minOf(statsOf(t)):0)},0)}
+const ITc=new Map();
+const tachDe=(s,id)=>(s&&s.tach&&s.tach[id])||[];
+function chistesItem(id){const t=TX(id);if(!t)return [];const d=document.createElement('div');d.innerHTML=t.html||'';const out=[];
+  modeloDe(d).forEach(b=>b.chistes.forEach((c,j)=>out.push({key:chKey(b,c),bloque:b.nombre,bid:b.bid,j,...etqChiste(c),dur:minDeHTML(c.join(''))})));return out}
+function itemTX(s,id){const t=TX(id);if(!t)return null;const tc=tachDe(s,id);if(!tc.length)return t;
+  const key=id+'|'+t.editado+'|'+tc.join('§');let v=ITc.get(key);if(v)return v;
+  const d=document.createElement('div');d.innerHTML=t.html||'';const m=modeloDe(d),set=new Set(tc);
+  m.forEach(b=>b.chistes=b.chistes.filter(c=>!set.has(chKey(b,c))));
+  v={...t,html:htmlDe(m.filter(b=>b.tit||b.chistes.length)),stats:null,tachados:tc.length};ITc.set(key,v);return v}
 function hoyISO(){const d=new Date();return d.toISOString().slice(0,10)}
 function fechaCorta(iso){if(!iso)return 'sin fecha';const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})}
 function locales(){return [...new Set([...Object.values(S.setlists).map(s=>s.local),...Object.values(S.pases).map(p=>p.local)].filter(Boolean))].sort()}
@@ -1078,6 +1090,14 @@ function editSetInfo(id){
     if(s){Object.assign(s,o);saveSet(s);closeSheet();renderSetD()}else{const n=newSet(o);saveSet(n);closeSheet();openSet(n.id)}};
 }
 function openSet(id){S.setOpen=id;go('vSetD')}
+const SDA=new Set(); // piezas del setlist con la lista de chistes abierta
+function chistesSetHTML(s,id){const cs=chistesItem(id);if(cs.length<2)return '';const tc=new Set(tachDe(s,id)),nT=cs.filter(c=>tc.has(c.key)).length,ab=SDA.has(id);
+  const cab=`<button class="s" data-chx="${esc(id)}" style="display:block;margin-top:6px;color:var(--pink)">${ab?'▾':'▸'} ${cs.length} chistes${nT?` · <span style="color:var(--amber)">${nT} tachado${nT>1?'s':''}</span>`:''}${ab?'':' · toca para elegir'}</button>`;
+  if(!ab)return cab;let bl=null;
+  return cab+`<div style="margin-top:6px;border-left:2px solid var(--line);padding-left:10px">${cs.map((c,i)=>{const t=tc.has(c.key);const h=c.bloque!==bl&&!id.includes('#')&&cs.some(x=>x.bloque!==cs[0].bloque);bl=c.bloque;
+    return `${h?`<div class="s" style="margin:8px 0 2px;font-weight:800">${esc(c.bloque)}</div>`:''}<button data-tch="${esc(c.key)}" data-item="${esc(id)}" class="row" style="width:100%;text-align:left;padding:6px 0;gap:8px;border-bottom:1px solid var(--line)">
+      <span style="flex:1;min-width:0;font-size:13.5px;line-height:1.35;${t?'text-decoration:line-through;text-decoration-color:var(--amber);opacity:.45':''}${c.tit&&!t?';font-weight:700;color:#4FC3F7':''}">${esc(c.txt)}</span>
+      <span class="s" style="white-space:nowrap">${t?'<span style="color:var(--pink)">↺ recuperar</span>':durTxt(c.dur)+' <span style="font-size:15px">✕</span>'}</span></button>`}).join('')}</div>`}
 function renderSetD(){
   const s=S.setlists[S.setOpen];if(!s){go('vSet');return}
   const d=setDur(s),pct=Math.min(100,d/s.maxMin*100),over=d>s.maxMin,ses=sesionesDe(s.id);
@@ -1092,12 +1112,12 @@ function renderSetD(){
      <div class="s" style="margin-top:6px">Tiempo calculado a ${PPM()} palabras por minuto con el texto hablado.</div></div>
    ${nQ?`<div class="card" style="border-color:var(--amber);color:var(--amber);font-size:13.5px;line-height:1.45">${FUEGO}<b>${nQ} texto${nQ===1?'':'s'}</b> de este setlist ya ${nQ===1?'lo ha':'los ha'} visto este público. Están marcados abajo.</div>`:(!s.local&&!s.ciudad&&(s.items||[]).length?`<button class="s" id="sdQ" style="display:block;margin:0 0 10px;text-align:left">${FUEGO}Pon el local y la ciudad en <b>Datos</b> para que te avise del material quemado.</button>`:'')}
    ${(s.items||[]).length?'<button class="btn" id="sdEsc" style="width:100%;margin-bottom:10px;background:#141216;color:#fff;border:1px solid var(--pink)">▶ Llevar a Escenario (ensayar o actuar)</button>':''}
-   <div id="sdItems">${(s.items||[]).map((id,i)=>{const t=TX(id);if(!t)return `<div class="card s row">${id.includes('#')?'Bloque borrado o sin título':'Texto borrado'} <button class="mv" data-x="${i}">✕</button></div>`;const st=statsOf(t);
+   <div id="sdItems">${(s.items||[]).map((id,i)=>{const t=itemTX(s,id);if(!t)return `<div class="card s row">${id.includes('#')?'Bloque borrado o sin título':'Texto borrado'} <button class="mv" data-x="${i}">✕</button></div>`;const st=statsOf(t);
      return `<div class="card" style="padding:10px 12px"><div class="row">
        <div style="min-width:0;flex:1;cursor:pointer" data-open="${baseDe(id)}"><div class="t" style="font-size:13.5px">${i+1}. ${esc(t.titulo||'Sin título')}</div>
          <div class="s" style="margin-top:3px">${durTxt(minOf(st))} · ${estChip(t.estado)} ${notaMedia(id)!=null?'· ★ '+notaMedia(id).toFixed(1).replace('.',','):''}</div>${QM[id]?`<div style="margin-top:4px;font-size:12.5px;color:var(--amber)">${FUEGO}${esc(quemadoTxt(QM[id]))}</div>`:''}</div>
        <div style="display:flex;gap:4px"><button class="mv" data-u="${i}" ${i===0?'style="visibility:hidden"':''}>↑</button><button class="mv" data-d="${i}" ${i===s.items.length-1?'style="visibility:hidden"':''}>↓</button><button class="mv" data-x="${i}">✕</button></div>
-     </div></div>`}).join('')||'<div class="empty" style="padding:20px">Añade textos desde tu material.</div>'}</div>
+     </div>${chistesSetHTML(s,id)}</div>`}).join('')||'<div class="empty" style="padding:20px">Añade textos desde tu material.</div>'}</div>
    <button class="btn ghost" id="sdAdd" style="width:100%;margin-bottom:10px;border-style:dashed">+ Añadir textos</button>
    ${ses.length?`<button class="s" id="sdSes" style="display:block;margin:4px 0 12px;color:var(--pink)">Usado en ${nA} actuaci${nA===1?'ón':'ones'} y ${nE} ensayo${nE===1?'':'s'} · ver en Escenario ›</button>`:''}
    <div class="row" style="gap:8px"><button class="btn ghost" id="sdDup" style="flex:1">Duplicar</button><button class="btn ghost" id="sdPrint" style="flex:1">Imprimir / PDF</button><button class="btn ghost" id="sdDel" style="flex:1">Borrar</button></div>`;
@@ -1106,7 +1126,9 @@ function renderSetD(){
   const mv=(i,j)=>{const a=s.items;[a[i],a[j]]=[a[j],a[i]];saveSet(s);renderSetD()};
   $$('#setD [data-u]').forEach(b=>b.onclick=()=>mv(+b.dataset.u,+b.dataset.u-1));
   $$('#setD [data-d]').forEach(b=>b.onclick=()=>mv(+b.dataset.d,+b.dataset.d+1));
-  $$('#setD [data-x]').forEach(b=>b.onclick=()=>{s.items.splice(+b.dataset.x,1);saveSet(s);renderSetD()});
+  $$('#setD [data-x]').forEach(b=>b.onclick=()=>{const id=s.items[+b.dataset.x];s.items.splice(+b.dataset.x,1);if(s.tach&&!s.items.includes(id))delete s.tach[id];saveSet(s);renderSetD()});
+  $$('#setD [data-chx]').forEach(b=>b.onclick=()=>{const id=b.dataset.chx;SDA.has(id)?SDA.delete(id):SDA.add(id);renderSetD()});
+  $$('#setD [data-tch]').forEach(b=>b.onclick=()=>{const id=b.dataset.item,k=b.dataset.tch;s.tach=s.tach||{};const a=new Set(s.tach[id]||[]);a.has(k)?a.delete(k):a.add(k);s.tach[id]=[...a];if(!a.size)delete s.tach[id];saveSet(s);const sc=$('#vSetD').scrollTop;renderSetD();$('#vSetD').scrollTop=sc});
   $('#sdAdd').onclick=()=>pickTextos(s);
   if($('#sdEsc'))$('#sdEsc').onclick=()=>prepEscenario(s);
   if($('#sdSes'))$('#sdSes').onclick=()=>{S.sesFiltro=s.id;go('vSes')};
@@ -1131,15 +1153,16 @@ function pickTextos(s){
     <input id="pkQ" placeholder="Buscar…" style="margin-bottom:8px"><div id="pkF" style="margin-bottom:6px">${[['activos','Todos'],['cerrado','Cerrado'],['funciona','Funciona'],['pruebas','En pruebas'],['borrador','Borrador']].map(([k,l])=>`<button class="chip ${k===f?'on':''}" data-f="${k}">${l}</button>`).join('')}</div><div id="pkL"></div>`);
   $('#pkQ').oninput=()=>{q=$('#pkQ').value.trim().toLowerCase();draw()};
   $$('#pkF .chip').forEach(c=>c.onclick=()=>{f=c.dataset.f;$$('#pkF .chip').forEach(x=>x.classList.toggle('on',x===c));draw()});
-  $('#pkC').onclick=closeSheet;$('#pkOk').onclick=()=>{s.items=[...(s.items||[]),...sel];saveSet(s);closeSheet();renderSetD()};
+  $('#pkC').onclick=closeSheet;$('#pkOk').onclick=()=>{s.items=[...(s.items||[]),...sel];sel.forEach(id=>{if(chistesItem(id).length>1)SDA.add(id)});saveSet(s);closeSheet();renderSetD()};
   draw();
 }
 function printSetlist(s){
   const ids=(s.items||[]).filter(id=>TX(id));let acc=0;
   $('#printArea').innerHTML=`<h1 style="font-size:26pt;margin:0 0 4pt">${esc(s.nombre||'Setlist')}</h1>
    <div style="font-size:11pt;color:#555;margin-bottom:16pt">${esc(s.local||'')}${s.local?' · ':''}${s.fecha?fechaCorta(s.fecha):''} · ${durTxt(setDur(s))} de ${s.maxMin}:00 máx.</div>
-   <table style="width:100%;border-collapse:collapse;font-size:18pt">${ids.map((id,i)=>{const t=TX(id),m=minOf(statsOf(t));acc+=m;
-     return `<tr style="border-bottom:1pt solid #ccc"><td style="padding:8pt 6pt;width:28pt;color:#999">${i+1}</td><td style="padding:8pt 6pt;font-weight:700">${esc(t.titulo||'Sin título')}</td><td style="padding:8pt 6pt;text-align:right;font-size:12pt;color:#777;white-space:nowrap">${durTxt(m)} · ${durTxt(acc)}</td></tr>`}).join('')}</table>
+   <table style="width:100%;border-collapse:collapse;font-size:18pt">${ids.map((id,i)=>{const t=itemTX(s,id),m=minOf(statsOf(t));acc+=m;
+     const tc=new Set(tachDe(s,id)),cs=chistesItem(id).filter(c=>!tc.has(c.key));
+     return `<tr style="border-bottom:1pt solid #ccc"><td style="padding:8pt 6pt;width:28pt;color:#999;vertical-align:top">${i+1}</td><td style="padding:8pt 6pt;font-weight:700">${esc(t.titulo||'Sin título')}${cs.length>1?`<div style="font-weight:400;font-size:11.5pt;line-height:1.35;margin-top:4pt;color:#333">${cs.map(c=>`<div style="${c.tit?'font-weight:700':''}">· ${esc(c.txt)}</div>`).join('')}</div>`:''}</td><td style="padding:8pt 6pt;text-align:right;font-size:12pt;color:#777;white-space:nowrap">${durTxt(m)} · ${durTxt(acc)}</td></tr>`}).join('')}</table>
    <div style="margin-top:14pt;font-size:9pt;color:#999">stand UPP comedy</div>`;
   window.print();
 }
@@ -1250,7 +1273,7 @@ const elapsed=()=>(performance.now()-ESC.t0)/1000;
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function escItems(){return ESC.s.items.filter(id=>TX(id))}
 function renderEsc(){
-  const ids=escItems(),t=TX(ids[ESC.i]),nx=TX(ids[ESC.i+1]);
+  const ids=escItems(),t=itemTX(ESC.s,ids[ESC.i]),nx=itemTX(ESC.s,ids[ESC.i+1]);
   const modo=S.cfg.escModo||'guion',tam=S.cfg.escTam||22;
   let cuerpo;
   if(modo==='guion'){const d=document.createElement('div');d.innerHTML=t.html||'';d.querySelectorAll('img').forEach(i=>i.remove());d.querySelectorAll('[data-st="nota"]').forEach(n=>n.remove());
@@ -1514,14 +1537,16 @@ function txtDe(h){const d=document.createElement('div');d.innerHTML=h;return d.t
 function asegurarBids(root){let n=0;root.querySelectorAll('p[data-st="titulo"]').forEach(p=>{if(!p.dataset.bid){p.dataset.bid='b'+uid().slice(0,6);n++}});return n}
 function bidsEnTexto(t){if(!t)return;if(S.editing===t.id){if(asegurarBids(ed))scheduleSave();return}const d=document.createElement('div');d.innerHTML=t.html||'';if(asegurarBids(d)){t.html=d.innerHTML;Store.put('textos',t)}}
 function modeloDe(root){const out=[];let b=null,ch=null;const nuevo=tit=>{b={tit:tit?tit.outerHTML:'',bid:tit?tit.dataset.bid||null:null,nombre:tit?(tit.textContent.trim()||'Bloque'):'Inicio',chistes:[]};out.push(b);ch=[];b.chistes.push(ch)};
-  for(const el of [...root.children]){if(el.matches('p[data-st="titulo"]')){nuevo(el);continue}if(!b)nuevo(null);if(el.matches('hr[data-sep]')){ch=[];b.chistes.push(ch);continue}ch.push(el.outerHTML)}
+  for(const el of [...root.children]){if(el.matches('p[data-st="titulo"]')){nuevo(el);continue}if(!b)nuevo(null);if(el.matches('hr[data-sep]')){ch=[];b.chistes.push(ch);continue}if(el.matches('p[data-st="chtit"]')&&ch.length){ch=[];b.chistes.push(ch)}ch.push(el.outerHTML)}
   out.forEach(x=>x.chistes=x.chistes.filter(c=>c.some(h=>txtDe(h).trim()||/<img/.test(h))));return out.filter(x=>x.tit||x.chistes.length)}
-function htmlDe(m){return m.map(b=>b.tit+b.chistes.map(c=>c.join('')).join(SEP)).join('')||'<p><br></p>'}
+const esCh=c=>/^<p\b[^>]*data-st="chtit"/.test(c[0]||'');
+const chistesHTML=cs=>cs.map((c,i)=>(i&&!esCh(c)?SEP:'')+c.join('')).join('');
+function htmlDe(m){return m.map(b=>b.tit+chistesHTML(b.chistes)).join('')||'<p><br></p>'}
 function bloquesInfo(t){const d=document.createElement('div');d.innerHTML=t.html||'';return modeloDe(d).filter(b=>b.bid)}
 const TXc=new Map();
 function TX(id){if(!id)return null;if(S.textos[id])return S.textos[id];const k=id.indexOf('#');if(k<0)return null;const base=S.textos[id.slice(0,k)];if(!base)return null;
   const key=id+'|'+base.editado;let v=TXc.get(key);if(v)return v;const b=bloquesInfo(base).find(x=>x.bid===id.slice(k+1));if(!b)return null;
-  v={id,base:base.id,titulo:(base.titulo||'Sin título')+' · '+b.nombre,html:b.tit+b.chistes.map(c=>c.join('')).join(SEP),estado:base.estado,etiquetas:base.etiquetas,categoria:base.categoria,editado:base.editado,stats:null};TXc.set(key,v);return v}
+  v={id,base:base.id,titulo:(base.titulo||'Sin título')+' · '+b.nombre,html:b.tit+chistesHTML(b.chistes),estado:base.estado,etiquetas:base.etiquetas,categoria:base.categoria,editado:base.editado,stats:null};TXc.set(key,v);return v}
 const baseDe=id=>String(id).split('#')[0];
 function usadoEn(lista,id){if(lista.includes(id))return true;if(id.includes('#'))return lista.includes(baseDe(id));return lista.some(x=>String(x).startsWith(id+'#'))}
 function minDeHTML(h){const d=document.createElement('div');d.innerHTML=h;return minOf(computeStats(d))}
@@ -1745,20 +1770,22 @@ function devolverRev(){const r=S.revs[RV.id];if(!r)return;finRev();
 
 /* ============ esquema de un texto ============ */
 const ICO_ESQ='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M12 18h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><text x="2.5" y="8.5" font-size="7" font-weight="800" fill="currentColor" font-family="Inter,sans-serif">1</text><text x="2.5" y="14.5" font-size="7" font-weight="800" fill="currentColor" font-family="Inter,sans-serif">2</text><circle cx="8" cy="18" r="1.2" fill="currentColor"/></svg>';
-function primerasPalabras(c,n=9){const d=document.createElement('div');d.innerHTML=c.join('');d.querySelectorAll('[data-st="acting"],[data-st="nota"],img,figure').forEach(x=>x.remove());
+function etqChiste(c){const d=document.createElement('div');d.innerHTML=c.join('');const ct=d.querySelector('p[data-st="chtit"]');const tt=ct&&ct.textContent.trim();return tt?{txt:tt,tit:1}:{txt:primerasPalabras(c),tit:0}}
+function chKey(b,c){const e=etqChiste(c);return (b.bid||b.nombre)+'|'+e.txt.replace(/…$/,'').slice(0,60)}
+function primerasPalabras(c,n=9){const d=document.createElement('div');d.innerHTML=c.join('');d.querySelectorAll('[data-st="chtit"]').forEach(x=>x.remove());d.querySelectorAll('[data-st="acting"],[data-st="nota"],img,figure').forEach(x=>x.remove());
   d.querySelectorAll('p,li,div,br').forEach(x=>x.insertAdjacentText('afterend',' '));
   const w=(d.textContent||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);return w.length?w.slice(0,n).join(' ')+(w.length>n?'…':''):'(solo acting o notas)'}
 function datosEsquema(t){const d=document.createElement('div');d.innerHTML=t.html||'';const m=modeloDe(d);
-  return m.map((b,i)=>({n:i+1,nombre:b.nombre,dur:minDeHTML(b.tit+b.chistes.map(c=>c.join('')).join('')),chistes:b.chistes.map((c,j)=>({n:(i+1)+'.'+(j+1),txt:primerasPalabras(c),rem:remDeHTML(c.join(''))}))}))}
+  return m.map((b,i)=>({n:i+1,nombre:b.nombre,dur:minDeHTML(b.tit+b.chistes.map(c=>c.join('')).join('')),chistes:b.chistes.map((c,j)=>({n:(i+1)+'.'+(j+1),...etqChiste(c),rem:remDeHTML(c.join(''))}))}))}
 function esquema(t){if(S.editing===t.id)flushSave();const B=datosEsquema(t),nCh=B.reduce((a,b)=>a+b.chistes.length,0),tot=minOf(statsOf(t));
   const sinBloques=!B.some(b=>b.nombre!=='Inicio');
   openSheet(`<div class="grab"></div><div class="t" style="font-size:17px">Esquema · ${esc(t.titulo||'Sin título')}</div>
    <div class="s" style="margin:2px 0 12px">${B.length} bloque${B.length===1?'':'s'} · ${nCh} chiste${nCh===1?'':'s'} · ${durTxt(tot)}</div>
    <div id="esqL" style="max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 12px">
    ${B.length?B.map(b=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:var(--pink);min-width:20px">${b.n}</b><b style="flex:1">${esc(b.nombre)}</b><span class="s">${durTxt(b.dur)}</span></div>
-     ${b.chistes.map(c=>`<div style="display:flex;gap:8px;margin:5px 0 0 6px;font-size:14px;line-height:1.35"><span class="s" style="min-width:28px;font-variant-numeric:tabular-nums">${c.n}</span><span style="flex:1">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')
+     ${b.chistes.map(c=>`<div style="display:flex;gap:8px;margin:5px 0 0 6px;font-size:14px;line-height:1.35"><span class="s" style="min-width:28px;font-variant-numeric:tabular-nums">${c.n}</span><span style="flex:1;${c.tit?'font-weight:700;color:#4FC3F7':''}">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')
      :'<div class="empty" style="padding:16px 4px">Este texto está vacío.</div>'}</div>
-   ${sinBloques&&B.length?'<div class="s" style="margin-top:8px;line-height:1.45">Consejo: pon líneas con estilo <b>Título del bloque</b> y corta los chistes con <b>✂</b> para que el esquema salga dividido.</div>':''}
+   ${sinBloques&&B.length?'<div class="s" style="margin-top:8px;line-height:1.45">Consejo: pon líneas con estilo <b>B</b> (título del bloque) y empieza cada chiste con <b>Ch</b> (título del chiste) o córtalos con <b>✂</b> para que el esquema salga dividido.</div>':''}
    <div class="row" style="margin-top:12px"><button class="btn ghost" style="flex:1" id="esqC">Copiar</button><button class="btn" style="flex:1" id="esqP">Imprimir / PDF</button></div>`);
   $('#esqC').onclick=async()=>{const txt=[(t.titulo||'Sin título').toUpperCase(),B.length+' bloques · '+nCh+' chistes · '+durTxt(tot),''].concat(B.flatMap(b=>[b.n+'. '+b.nombre+' ('+durTxt(b.dur)+')',...b.chistes.map(c=>'   '+c.n+'  '+c.txt),''])).join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Esquema copiado: pégalo donde quieras')}catch(e){toast('No se ha podido copiar')}};
@@ -1767,7 +1794,7 @@ function imprimirEsquema(t,B,nCh,tot){
   $('#printArea').innerHTML=`<h1 style="font-size:24pt;margin:0 0 3pt">${esc(t.titulo||'Sin título')}</h1>
    <div style="font-size:11pt;color:#666;margin-bottom:14pt">Esquema · ${B.length} bloques · ${nCh} chistes · ${durTxt(tot)}</div>
    ${B.map(b=>`<div style="break-inside:avoid;margin:0 0 12pt"><div style="display:flex;align-items:baseline;gap:8pt;border-bottom:1.5pt solid #222;padding-bottom:3pt;margin-bottom:5pt"><span style="font-size:17pt;font-weight:800;min-width:22pt">${b.n}</span><span style="font-size:17pt;font-weight:800;flex:1">${esc(b.nombre)}</span><span style="font-size:10pt;color:#777">${durTxt(b.dur)}</span></div>
-     ${b.chistes.map(c=>`<div style="display:flex;gap:8pt;font-size:13pt;line-height:1.35;margin:3pt 0 3pt 4pt"><span style="color:#999;min-width:30pt">${c.n}</span><span style="flex:1">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')}
+     ${b.chistes.map(c=>`<div style="display:flex;gap:8pt;font-size:13pt;line-height:1.35;margin:3pt 0 3pt 4pt"><span style="color:#999;min-width:30pt">${c.n}</span><span style="flex:1;${c.tit?'font-weight:700':''}">${esc(c.txt)}</span></div>`).join('')}</div>`).join('')}
    <div style="margin-top:14pt;font-size:9pt;color:#999">stand UPP comedy</div>`;
   window.print()}
 function guardarEstado(){try{const e={t:Date.now(),view:S.view==='vEsc'?'vSes':S.view,editing:S.view==='vEd'?S.editing:null,setOpen:S.setOpen||null,rev:S.view==='vRev'?RV.id:null,mCarpeta:S.mCarpeta||null,ajTab:S.ajTab||'g',ajDesde:S.ajDesde||null,scroll:scrollVista(),q:($('#mSearch')||{}).value||''};
@@ -1791,7 +1818,7 @@ function vivoTrasSync(){
   if(S.view==='vEd'&&S.editing){const t=S.textos[S.editing];if(!t){return}
     const c=ed.cloneNode(true);c.querySelectorAll('img[data-foto]').forEach(i=>i.removeAttribute('src'));c.querySelectorAll('span[data-st]').forEach(x=>{if(!x.textContent.replace(/\u200b/g,''))x.remove()});const actual=c.innerHTML.replace(/\u200b/g,'');
     if(t.html!==actual&&Date.now()-ultTecla>5000&&!(document.activeElement===ed&&document.hasFocus()&&Date.now()-ultTecla<20000)){const sc=$('#edWrap').scrollTop;ed.innerHTML=t.html||'<p><br></p>';hydrateImgs(ed);if($('#edTitle').value!==t.titulo)$('#edTitle').value=t.titulo||'';$('#edWrap').scrollTop=sc;updateStats();toast('Texto actualizado desde el otro aparato')}}
-  if(S.view==='vEsc'&&typeof ESC!=='undefined'&&ESC.s){const ids=escItems(),t=TX(ids[ESC.i]);if(t&&ESC.htmlVisto!==t.html+'|'+t.titulo){const b=$('#escBody'),sc=b.scrollTop;renderEsc();b.scrollTop=sc;toast('Texto actualizado desde el otro aparato')}}}
+  if(S.view==='vEsc'&&typeof ESC!=='undefined'&&ESC.s){const ids=escItems(),t=itemTX(ESC.s,ids[ESC.i]);if(t&&ESC.htmlVisto!==t.html+'|'+t.titulo){const b=$('#escBody'),sc=b.scrollTop;renderEsc();b.scrollTop=sc;toast('Texto actualizado desde el otro aparato')}}}
 setInterval(()=>{if(Store.hasToken()&&!document.hidden&&!Store.syncing&&navigator.onLine&&(S.view==='vEsc'||S.view==='vEd'||S.view==='vIni'||S.view==='vMesa'||S.view==='vSetD'))Store.sync()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Store.hasToken())Store.syncSoon(300)});
 window.addEventListener('focus',()=>{if(Store.hasToken())Store.syncSoon(300)});
