@@ -36,9 +36,13 @@ canvas{width:100%;height:auto;border-radius:18px;display:block;box-shadow:0 20px
   <label for="de">De parte de</label>
   <input id="de" value="Óscar" autocomplete="off">
   <button class="p" id="sh">Enviar por WhatsApp</button>
+  <button class="g" id="cp">Copiar mensaje con el enlace</button>
   <button class="g" id="png">Descargar imagen (PNG)</button>
   <button class="g" id="pdf">Descargar PDF</button>
   <div class="ok" id="msg"></div>
+  <label for="txt">Mensaje que acompaña a la imagen</label>
+  <textarea id="txt" rows="5" style="width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #2E2934;background:#18161B;color:#fff;resize:vertical"></textarea>
+  <div class="s">Se rellena solo con el nombre y el código. Puedes cambiarlo antes de enviar.</div>
   <div class="box">Antes de mandarla, crea ese código en Payhip: <b>Marketing → Coupons</b>, 100 % de descuento, solo para stand UPP comedy y con <b>1 uso</b>.</div>
 </section>
 <section><canvas id="cv" width="1080" height="1080" aria-label="Vista previa de la tarjeta"></canvas></section>
@@ -97,9 +101,16 @@ const aviso=t=>{$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent==
 const bajar=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
 const falta=()=>{if(!$('cod').value.trim()){aviso('Escribe primero el código de descuento.');$('cod').focus();return true}return false};
 $('png').onclick=async()=>{if(falta())return;bajar(await blob(),nombreArchivo()+'.png');aviso('Imagen guardada.')};
-$('sh').onclick=async()=>{if(falta())return;const f=new File([await blob()],nombreArchivo()+'.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'¡Felices fiestas, '+($('nom').value.trim()||'')+'!'})}catch(e){}}
-  else{bajar(f,f.name);aviso('Este navegador no deja compartir: la he descargado para que la mandes tú.')}};
+const msgDe=()=>{const n=$('nom').value.trim(),k=$('cod').value.trim().toUpperCase(),d=$('de').value.trim();
+  return `¡Felices fiestas${n?', '+n:''}! 🎁\n${d?d+' te regala':'Te regalo'} stand UPP comedy, la app para escribir, ordenar y probar tus monólogos.\n\nTu código de descuento del 100 %: ${k||'—'}\nCanjéalo aquí: https://${URLW}`};
+let txtTocado=false;$('txt').addEventListener('input',()=>{txtTocado=true});
+const ponTxt=()=>{if(!txtTocado)$('txt').value=msgDe()};
+$('cp').onclick=async()=>{if(falta())return;try{await navigator.clipboard.writeText($('txt').value);aviso('Mensaje copiado: pégalo en WhatsApp.')}catch(e){$('txt').select();aviso('Selecciona el mensaje y cópialo a mano.')}};
+$('sh').onclick=async()=>{if(falta())return;const f=new File([await blob()],nombreArchivo()+'.png',{type:'image/png'}),t=$('txt').value;
+  try{await navigator.clipboard.writeText(t)}catch(e){}
+  if(navigator.canShare&&navigator.canShare({files:[f],text:t})){try{await navigator.share({files:[f],text:t})}catch(e){}}
+  else if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}aviso('El mensaje está copiado: pégalo debajo de la imagen.')}
+  else{bajar(f,f.name);aviso('Imagen descargada y mensaje copiado: mándalos por WhatsApp.')}};
 // PDF de una página (15 × 15 cm) con la tarjeta como imagen, sin librerías
 function pdfDe(jpg){const te=new TextEncoder(),parts=[],offs=[];let len=0;const add=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length};
   const W=425.2,cont=`q ${W} 0 0 ${W} 0 0 cm /Im0 Do Q`;add('%PDF-1.4\n');
@@ -113,7 +124,7 @@ function pdfDe(jpg){const te=new TextEncoder(),parts=[],offs=[];let len=0;const 
 $('pdf').onclick=async()=>{if(falta())return;const j=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));const jpg=new Uint8Array(await j.arrayBuffer());
   bajar(pdfDe(jpg),nombreArchivo()+'.pdf');aviso('PDF guardado.')};
 ['nom','cod','de'].forEach(i=>{try{const v=localStorage.getItem('tj_'+i);if(v!=null)$(i).value=v}catch(e){}
-  $(i).addEventListener('input',()=>{try{localStorage.setItem('tj_'+i,$(i).value)}catch(e){}draw()})});
+  $(i).addEventListener('input',()=>{try{localStorage.setItem('tj_'+i,$(i).value)}catch(e){}txtTocado=false;ponTxt();draw()})});ponTxt();
 logo.onload=draw;document.fonts.load(F(800,40)).then(()=>document.fonts.load(F(400,30))).then(()=>document.fonts.load(F(700,24))).then(draw,draw);draw();
 }
 </script>
