@@ -60,12 +60,40 @@ const stars=[];while(stars.length<46){const x=rnd()*1080,y=rnd()*1080;if(!(x>90&
 function fit(txt,font,max,size,min){let s=size;c.font=F(font,s);while(c.measureText(txt).width>max&&s>min){s-=2;c.font=F(font,s)}return s}
 function wrap(txt,max){const w=txt.split(' '),out=[];let l='';for(const p of w){const t=l?l+' '+p:p;if(c.measureText(t).width>max&&l){out.push(l);l=p}else l=t}if(l)out.push(l);return out}
 function spaced(txt,x,y,sp){c.letterSpacing=sp+'px';c.fillText(txt,x,y);c.letterSpacing='0px'}
+
+// cinta de regalo en la esquina superior derecha
+function cinta(){
+  const ang=Math.PI/4,cx=905,cy=175,L=900,W=58;
+  c.save();c.translate(cx,cy);c.rotate(ang);
+  c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=24;c.shadowOffsetY=8;
+  let g=c.createLinearGradient(0,-W/2,0,W/2);
+  g.addColorStop(0,'#8E0F46');g.addColorStop(.18,'#D81E68');g.addColorStop(.45,'#FF6FA8');g.addColorStop(.6,'#FF3E8E');g.addColorStop(1,'#8E0F46');
+  c.fillStyle=g;c.fillRect(-L/2,-W/2,L,W);c.shadowColor='transparent';
+  c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-L/2,-W/2+5,L,2);c.fillRect(-L/2,W/2-7,L,2);
+  c.restore();
+  // lazo
+  c.save();c.translate(cx,cy);c.rotate(ang);
+  const lazo=(dir)=>{c.save();c.scale(dir,1);c.beginPath();c.moveTo(0,0);
+    c.bezierCurveTo(30,-70,110,-78,104,-20);c.bezierCurveTo(100,12,40,14,0,0);c.closePath();
+    const lg=c.createLinearGradient(0,-70,0,20);lg.addColorStop(0,'#FF8DBD');lg.addColorStop(.5,'#FF3E8E');lg.addColorStop(1,'#9C1150');
+    c.fillStyle=lg;c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=14;c.shadowOffsetY=5;c.fill();c.shadowColor='transparent';
+    c.beginPath();c.moveTo(12,-6);c.bezierCurveTo(36,-50,86,-56,88,-24);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.stroke();
+    c.restore()};
+  // colas
+  const cola=(dir)=>{c.save();c.scale(dir,1);c.beginPath();c.moveTo(-6,6);c.lineTo(30,92);c.lineTo(14,84);c.lineTo(4,104);c.lineTo(-18,14);c.closePath();
+    c.fillStyle='#C2175C';c.fill();c.restore()};
+  cola(1);cola(-1);lazo(1);lazo(-1);
+  const kg=c.createRadialGradient(-4,-6,2,0,0,22);kg.addColorStop(0,'#FFB3D1');kg.addColorStop(1,'#C2175C');
+  c.fillStyle=kg;c.beginPath();c.ellipse(0,-2,20,17,0,0,7);c.fill();
+  c.restore();
+}
 function draw(){
   const nom=$('nom').value.trim(),cod=$('cod').value.trim().toUpperCase(),de=$('de').value.trim();
   c.clearRect(0,0,1080,1080);c.fillStyle='#0C090D';c.fillRect(0,0,1080,1080);
   let g=c.createRadialGradient(540,345,0,540,345,640);g.addColorStop(0,'rgba(140,20,80,.55)');g.addColorStop(1,'rgba(140,20,80,0)');c.fillStyle=g;c.fillRect(0,0,1080,1080);
   g=c.createRadialGradient(540,1300,0,540,1300,700);g.addColorStop(0,'rgba(255,62,142,.18)');g.addColorStop(1,'rgba(255,62,142,0)');c.fillStyle=g;c.fillRect(0,0,1080,1080);
   for(const[x,y,r,a]of stars){c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+  cinta();
   if(logo.complete&&logo.naturalWidth){const w=300,h=w*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,540-w/2,64,w,h)}
   // lazo
   c.save();c.translate(540,215);
