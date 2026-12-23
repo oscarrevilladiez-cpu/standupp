@@ -30,9 +30,9 @@ canvas{width:100%;height:auto;border-radius:18px;display:block;box-shadow:0 20px
   <h1>Tarjetas de regalo</h1>
   <div class="s">stand UPP comedy · Felices fiestas</div>
   <label for="nom">Nombre de la persona</label>
-  <input id="nom" placeholder="Paloma" autocomplete="off">
+  <input id="nom" placeholder="Escribe el nombre" autocomplete="off">
   <label for="cod">Código de descuento (cupón de Payhip)</label>
-  <input id="cod" placeholder="PALOMA-2026" autocomplete="off" style="text-transform:uppercase;font-weight:700;letter-spacing:1px">
+  <input id="cod" placeholder="Por ejemplo: NOMBRE-2026" autocomplete="off" style="text-transform:uppercase;font-weight:700;letter-spacing:1px">
   <label for="de">De parte de</label>
   <input id="de" value="Óscar" autocomplete="off">
   <button class="p" id="sh">Enviar por WhatsApp</button>
@@ -61,7 +61,7 @@ function fit(txt,font,max,size,min){let s=size;c.font=F(font,s);while(c.measureT
 function wrap(txt,max){const w=txt.split(' '),out=[];let l='';for(const p of w){const t=l?l+' '+p:p;if(c.measureText(t).width>max&&l){out.push(l);l=p}else l=t}if(l)out.push(l);return out}
 function spaced(txt,x,y,sp){c.letterSpacing=sp+'px';c.fillText(txt,x,y);c.letterSpacing='0px'}
 function draw(){
-  const nom=$('nom').value.trim()||'Paloma',cod=$('cod').value.trim().toUpperCase(),de=$('de').value.trim();
+  const nom=$('nom').value.trim(),cod=$('cod').value.trim().toUpperCase(),de=$('de').value.trim();
   c.clearRect(0,0,1080,1080);c.fillStyle='#0C090D';c.fillRect(0,0,1080,1080);
   let g=c.createRadialGradient(540,345,0,540,345,640);g.addColorStop(0,'rgba(140,20,80,.55)');g.addColorStop(1,'rgba(140,20,80,0)');c.fillStyle=g;c.fillRect(0,0,1080,1080);
   g=c.createRadialGradient(540,1300,0,540,1300,700);g.addColorStop(0,'rgba(255,62,142,.18)');g.addColorStop(1,'rgba(255,62,142,0)');c.fillStyle=g;c.fillRect(0,0,1080,1080);
@@ -73,8 +73,9 @@ function draw(){
   c.fillStyle='#D81E68';c.beginPath();c.ellipse(47,-10,46,21,-14*Math.PI/180,0,7);c.fill();
   c.fillStyle='#FF8DBD';c.beginPath();c.arc(0,0,14,0,7);c.fill();c.restore();
   c.textAlign='center';c.textBaseline='alphabetic';
-  c.fillStyle='#fff';c.font=F(800,84);spaced('Felices fiestas,',540,350,-2.5);
-  const s=fit(nom,800,960,112,48);c.fillStyle='#FF3E8E';c.font=F(800,s);spaced(nom,540,470,-3);
+  if(nom){c.fillStyle='#fff';c.font=F(800,84);spaced('Felices fiestas,',540,350,-2.5);
+    const s=fit(nom,800,960,112,48);c.fillStyle='#FF3E8E';c.font=F(800,s);spaced(nom,540,470,-3)}
+  else{c.fillStyle='#fff';c.font=F(800,96);spaced('Felices',540,370,-3);c.fillStyle='#FF3E8E';spaced('fiestas.',540,470,-3)}
   c.fillStyle='#D9D1DE';c.font=F(400,30);
   const sub=(de?de+' te regala':'Te regalo')+' stand UPP comedy, la app para escribir, ordenar y probar tus monólogos.';
   wrap(sub,820).forEach((l,i)=>c.fillText(l,540,548+i*42));
